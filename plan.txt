@@ -1,0 +1,201 @@
+# Plan: «La Torre del Lavado Verde»
+
+He revisado los tres PDFs y los dos HTML. La idea es no rehacer otro cuestionario, sino convertir todo el temario en un **escape room 3D cooperativo**: una sola torre, seis plantas, toda la clase dentro de la misma partida y un objetivo común.
+
+No borraré los HTML actuales: quedarán como material de referencia.
+
+---
+
+## 1. Concepto y narrativa
+
+**Título:** La Torre del Lavado Verde  
+**Subtítulo:** Escape room 3D · 6 plantas · 45–60 minutos
+
+La clase está en la sede de **Linear Corp**, invitada a la presentación de su informe de sostenibilidad. De repente se cierran las puertas y aparece **El Gran Lavado Verde**, el director de comunicación, que ha manipulado el informe. Para salir antes de la cumbre, el alumnado tiene que restaurar las seis plantas de la torre y reunir seis sellos.
+
+Cada planta superada entrega una palabra. Al final, las seis palabras forman la frase que abre la azotea:
+
+> **NADA SE TIRA, TODO SE TRANSFORMA**
+
+Es la misma idea de final del escape room actual, pero integrada en la torre y en la historia.
+
+---
+
+## 2. Las seis plantas
+
+Cada planta dura unos **6–7 minutos** y combina una mecánica 3D con preguntas y explicaciones sacadas de los PDFs.
+
+| Planta | Tema | Mecánica principal | Sello |
+|---|---|---|---|
+| **1. El Vertedero Lineal** | Economía lineal, obsolescencia, fast fashion | Cinta transportadora: clasificar prácticas en «lineal» o «circular» | NADA |
+| **2. La Fábrica Circular** | Economía circular, ACV, ecodiseño, C2C | Anillo de seis etapas que hay que girar y alinear | SE |
+| **3. Las Oficinas RSC** | RSC, stakeholders, ISR, taxonomía | Mapa de grupos de interés + mesa de inversión ISR | TIRA |
+| **4. El Laboratorio ASG** | Criterios ambientales, sociales y de gobernanza; greenwashing | Tres escáneres A/S/G + muro de anuncios engañosos | TODO |
+| **5. La Torre de los Planes** | Plan de sostenibilidad, materialidad, KPIs, CSRD, MSCI, bonos | Construir el plan en cinco losas + conectar objetivos con indicadores | SE |
+| **6. La Azotea del Consejo** | Integración, liderazgo, digitalización, marketing, repaso final | Jefe final «El Gran Lavado Verde» por fases | TRANSFORMA |
+
+### Planta 1 · El Vertedero Lineal
+- Cinta con objetos y prácticas: móvil nuevo cada dos años, botella de un solo uso, mueble pegado, reparación de lavadora, segunda mano, módulo reemplazable, devolución del móvil viejo, reciclaje de baterías…
+- Pantallas con los datos de la moda rápida: 92 millones de toneladas de residuos, 20 % de aguas residuales, 10 % de emisiones.
+- Preguntas de refuerzo: «¿Qué es la obsolescencia programada?», «¿Qué diferencia hay entre reciclar y reutilizar?».
+- Al completar la clasificación, la cinta se detiene y aparece el sello **NADA**.
+
+### Planta 2 · La Fábrica Circular
+- Un anillo gigante con seis tambores: diseño sostenible, producción eficiente, consumo responsable, reutilización y reparación, reciclaje y valorización. Hay que colocarlos en orden.
+- Consola de ecodiseño: menos material, fácil desmontaje, materiales sostenibles, durabilidad, reutilización e innovación.
+- Rueda de certificación C2C: básico, bronce, plata, oro y platino; nutriente biológico o técnico.
+- Casos: BeePlanet Factory y Ecoalf.
+- Sello **SE**.
+
+### Planta 3 · Las Oficinas RSC
+- Mapa con cinco grupos de interés: empleados, familias, comunidad local, sociedad e inversores/proveedores. Hay que repartir tarjetas como salarios legales, formación, conciliación, patrocinio local, información veraz o financiación de proyectos verdes.
+- Mesa ISR con cuatro decisiones: invertir en empresas ASG, invertir en objetivos ASG, invertir en proyectos específicos o excluir inversiones.
+- Preguntas sobre la evolución de la RSC, UN-PRI (2006), Spainsif, taxonomía verde y greenwashing.
+- Sello **TIRA**.
+
+### Planta 4 · El Laboratorio ASG
+- Tres escáneres: **A** ambiental, **S** social y **G** gobernanza. Por la cinta pasan criterios como emisiones, energías renovables, igualdad, seguridad laboral, ciberseguridad, auditoría, protección de datos o diversidad del consejo.
+- Muro de anuncios: seis casos con claim y evidencias. El alumnado decide «acción real» o «greenwashing» y recibe la explicación.
+- Se trabajan también los ODS y la diferencia entre sostenibilidad real y postureo.
+- Sello **TODO**.
+
+### Planta 5 · La Torre de los Planes
+- Cinco losas holográficas que hay que ordenar: análisis de materialidad → objetivos → plan de acción → indicadores → seguimiento periódico.
+- Conectar objetivos con KPIs: eficiencia energética, seguridad laboral, plásticos de un solo uso, consumo de agua, huella de carbono, satisfacción de la plantilla, quejas de clientes…
+- Dial MSCI: CCC/B = alto riesgo; BB/BBB/A = riesgo medio; AA/AAA = liderazgo.
+- Preguntas sobre CSRD/EINF, GRI, bonos verdes, azules y naranjas, IA, IoT y Big Data.
+- Sello **SE**.
+
+### Planta 6 · La Azotea del Consejo
+- El Gran Lavado Verde ataca en tres fases:
+  1. **Marketing engañoso:** claims y campañas reales (Patagonia, WWF, Mastercard, Marks & Spencer, IKEA).
+  2. **El plan vacío:** ordenar el plan y elegir indicadores.
+  3. **Consejo final:** preguntas mezcladas de las cinco plantas.
+- Cada respuesta correcta lanza un «rayo de transparencia» y baja la vida del jefe. Los fallos suben el medidor de greenwashing, pero **no eliminan a nadie**.
+- Al vencerlo se revelan las seis palabras y se abre la puerta con la frase final.
+- Sello **TRANSFORMA**.
+
+---
+
+## 3. Cómo se juega
+
+1. **Lobby:** el alumnado entra con un apodo y un código de sala. Ve la torre en 3D y a sus compañeros.
+2. **Inicio:** el profesor arranca la partida desde su panel. Todos aparecen en la planta 1.
+3. **Movimiento:** WASD + ratón, cámara en tercera persona, tecla **E** o clic para interactuar.
+4. **Estaciones:** al acercarse a una estación aparece el reto en una ventana clara y accesible. El mundo 3D sigue detrás.
+5. **Progreso compartido:** cada planta tiene 12–15 acciones necesarias. La puerta se abre cuando están todas resueltas y han participado al menos **3 personas distintas**. Así nadie puede hacer toda la torre solo.
+6. **Errores:** nunca bloquean. Se muestra la explicación, se pierden puntos y el concepto queda marcado para el resumen del profesor.
+7. **Pistas:** cada planta tiene un terminal de pistas. Restan puntos, pero siempre están disponibles.
+8. **Ascensor:** al completar una planta se enciende el ascensor y todo el grupo puede subir. Si alguien se queda atrás, puede subir después.
+9. **Final:** frase común, pantalla de resultados, resumen individual y informe para el profesor.
+
+**Puntuación:** puntos por acierto a la primera, racha y bonus de planta. Sin vidas, sin eliminaciones y sin ranking público por defecto. El marcador de clase es el protagonista; el profesor sí puede ver el detalle individual.
+
+---
+
+## 4. Multijugador y Cloudflare
+
+La partida será una sala compartida por clase:
+
+- **30 jugadores simultáneos** por sala.
+- Posiciones a **5 Hz** y snapshots a **10 Hz**, con interpolación en el cliente. Es suficiente para verse fluido y ahorra límites de Cloudflare.
+- Solo se envían posiciones de jugadores de la misma planta.
+- **Durable Object** por sala: guarda el estado autoritativo (progreso, puntuaciones, respuestas, tiempo, jefe) y sobrevive a recargas o desconexiones.
+- Las respuestas correctas viven en el servidor: no se pueden ver abriendo las herramientas del navegador.
+- Chat de texto y emoticonos para coordinarse; **sin voz**, porque en clase es mejor hablar.
+- El profesor puede enviar anuncios a toda la sala.
+
+**Coste:** la versión optimizada cabe en el plan gratuito de Cloudflare para 2–3 clases al día. Si se usa mucho más, el plan de pago son unos 5 $/mes. El despliegue será un único Worker con los archivos estáticos y el Durable Object; URL tipo `https://torre-lavado-verde.<cuenta>.workers.dev`, con posibilidad de dominio propio.
+
+---
+
+## 5. Panel del profesor
+
+Vista separada en `/profesor`, protegida con PIN:
+
+- Crear sala, generar enlace y QR.
+- Ver en directo: planta actual, progreso de cada planta, alumnado conectado y tiempo restante.
+- Aviso si una planta lleva más de 3 minutos sin avanzar.
+- Botones para **iniciar, pausar, prorrogar 10 minutos, desbloquear una planta, reiniciar y terminar**.
+- Lanzar mensajes a la clase.
+- Al acabar: porcentaje de acierto por planta, preguntas más falladas, tiempo, aportaciones por estudiante y **exportación CSV**.
+- Modo **repaso** (con pistas y explicaciones) o **reto** (menos ayudas y tiempo ajustado).
+
+---
+
+## 6. Stack técnico y organización
+
+- **Frontend:** React + TypeScript + Vite, React Three Fiber y Three.js. Estado con Zustand.
+- **3D:** geometría procedural low-poly, materiales emisivos, niebla, luces y animaciones. Sin modelos externos pesados; si hace falta algún props, se incluye en el bundle con licencia CC0. Nada de cargar desde CDNs.
+- **Backend:** Cloudflare Workers + Durable Objects con WebSocket Hibernation y almacenamiento SQLite.
+- **Despliegue:** Wrangler y Cloudflare Vite Plugin.
+- **Pruebas:** Vitest para la lógica de puzzles, Playwright para dos navegadores simultáneos y un script de carga con 30 clientes WebSocket.
+- **Rendimiento objetivo:** 60 FPS en portátil con gráfica integrada a 1080p y 30 FPS mínimos en equipos modestos. Calidad gráfica ajustable.
+- **Accesibilidad:** teclado para responder, textos grandes, contraste alto, modo de movimiento reducido y explicaciones siempre visibles.
+
+Estructura prevista:
+
+```text
+src/
+  main.tsx
+  ui/            lobby, HUD, ventanas de reto, panel del profesor
+  three/         torre, plantas, avatares, cámara, interacciones
+  game/          estado, puntuación, contenido
+  net/           conexión WebSocket y protocolo
+worker/
+  index.ts       rutas, assets y creación de salas
+  room.ts        Durable Object de la partida
+  content.ts     respuestas y validación en servidor
+shared/
+  types.ts
+  content/       preguntas, tarjetas y textos por planta
+```
+
+---
+
+## 7. Hitos de entrega
+
+| Hito | Qué incluye | Cómo se comprueba |
+|---|---|---|
+| **0. Base** | Proyecto Vite + Cloudflare, configuración de Wrangler, página de prueba y Durable Object vacío | La URL de Cloudflare responde |
+| **1. Torre 3D** | Lobby, torre exterior, planta 1, movimiento, cámara, colisiones y ascensor | Se puede recorrer la planta 1 y usar una estación |
+| **2. Multijugador** | Salas, código, presencia, avatares, chat y arranque desde el panel | Dos navegadores se ven y reconectan sin perder estado |
+| **3. Planta 1 completa** | Cinta de clasificar, ventana de retos, validación en servidor y panel básico | La planta se completa y se abre el ascensor |
+| **4. Plantas 2–4** | Fábrica circular, oficinas RSC y laboratorio ASG | Cada planta se completa en menos de 8 minutos |
+| **5. Plantas 5–6** | Planes, jefe final, frase y cierre | Partida completa de principio a fin |
+| **6. Acabado** | Pistas, puntuación, debrief, CSV, audio, accesibilidad y pruebas de 30 clientes | Prueba real en aula y despliegue definitivo |
+
+La primera entrega jugable será el **hito 3**: una planta completa, multijugador y desplegada. Así se puede probar el concepto con el alumnado antes de construir las otras cinco.
+
+---
+
+## 8. Criterios de aceptación
+
+- 30 alumnos conectados a la vez sin caídas ni pérdida de progreso.
+- Recargar la página o perder la conexión no expulsa de la partida.
+- El profesor puede dirigir una clase sin tocar la terminal.
+- Todas las preguntas tienen explicación y están vinculadas a los PDFs.
+- Ninguna respuesta correcta viaja al navegador antes de responder.
+- La partida completa se termina en 45–60 minutos.
+- Funciona en Chrome y Edge; Firefox y Safari como mejor esfuerzo.
+- Sin cuentas, sin cookies de seguimiento y sin datos personales más allá del apodo.
+
+---
+
+## 9. Fuera de la primera versión
+
+- Voz integrada.
+- Realidad virtual.
+- Ranking permanente entre clases.
+- Editor de niveles.
+- Versión táctil para móviles (elegiste portátiles; la interfaz será adaptable, pero los controles se optimizan para teclado y ratón).
+- Gráficos realistas: el estilo será low-poly colorido, legible y rápido.
+
+---
+
+## 10. Lo que necesito de ti para arrancar
+
+1. Confirmar que tienes **cuenta de Cloudflare** y que podrás ejecutar `npx wrangler login` cuando toque desplegar.
+2. Decirme el **número aproximado de alumnos** por clase para la prueba de carga.
+3. Revisar el enfoque de las seis plantas y decirme si quieres cambiar el orden, el tono o algún contenido.
+4. Cuando estés conforme, **cambiar al agente de implementación**. Empezaría por los hitos 0–3 y te enseñaría una planta 1 jugable y desplegada antes de seguir con el resto de la torre.
