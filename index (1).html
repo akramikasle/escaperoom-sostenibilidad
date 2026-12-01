@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Escape Room del Vertedero</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Concept: parte de trabajo de un vertedero. Etiqueta de residuo, cinta de peligro como único adorno, códigos en mono. */
+:root{
+  --bg:#e7e9e2; --surface:#f5f6f1; --ink:#1a211d; --muted:#56615a; --line:#c6ccc2;
+  --accent:#2b7a4f; --accent-ink:#ffffff; --warn:#b3410b; --warn-bg:#f5e1d3; --ok-bg:#d9ebdc; --ok:#1f6b41;
+  --font:'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111613; --surface:#1a211d; --ink:#e5eae4; --muted:#9aa69d; --line:#323c36;
+  --accent:#5cc48a; --accent-ink:#0d1a12; --warn:#f08a55; --warn-bg:#3a2518; --ok-bg:#1c3326; --ok:#6fd49b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111613; --surface:#1a211d; --ink:#e5eae4; --muted:#9aa69d; --line:#323c36;
+  --accent:#5cc48a; --accent-ink:#0d1a12; --warn:#f08a55; --warn-bg:#3a2518; --ok-bg:#1c3326; --ok:#6fd49b; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;
+  padding-block:0 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:760px;margin:0 auto}
+h1,h2,h3{font-weight:800;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.9rem,6vw,2.6rem);letter-spacing:-.01em}
+h2{font-size:1.45rem}
+h3{font-size:1.05rem}
+p{margin:0 0 .75em}
+.tape{height:8px;margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));
+  background:repeating-linear-gradient(135deg,var(--warn) 0 12px,var(--bg) 12px 24px)}
+.eyebrow{font-family:var(--mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.hero{padding:28px 0 8px;display:grid;gap:10px}
+.story{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px 18px;margin:16px 0}
+.story p:last-child{margin:0}
+.rules{display:grid;gap:8px;margin:0;padding-left:1.2em}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px;margin:12px 0 18px}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:6px;padding:12px 20px;font-weight:600;min-height:44px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.team{background:var(--surface);border:2px solid var(--line);border-radius:6px;padding:12px 8px;font-weight:600;min-height:48px}
+.team[aria-pressed="true"]{border-color:var(--accent);background:var(--ok-bg)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);padding:10px 0 8px;border-bottom:1px solid var(--line)}
+.status{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.now{font-weight:600}
+.clock{font-family:var(--mono);font-variant-numeric:tabular-nums;font-weight:600}
+.pill{font-family:var(--mono);font-size:.8rem;border:1px solid var(--line);border-radius:99px;padding:2px 10px;background:var(--surface)}
+.urgent{color:var(--warn)}
+.nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.nav button{flex:0 0 auto;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 12px;min-height:40px;font-weight:600;white-space:nowrap}
+.nav button[aria-current="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.nav button:disabled{opacity:.4;cursor:not-allowed}
+.nav .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-left:6px}
+.panel{padding:20px 0}
+.panel>*+*{margin-top:16px}
+.mission{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:6px;padding:12px 16px}
+.callout{background:var(--warn-bg);border-radius:6px;padding:12px 16px;font-size:.95rem}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+td.n,th.n{font-family:var(--mono);text-align:center;white-space:nowrap}
+.tog{border:1px solid var(--line);background:transparent;border-radius:6px;padding:6px 10px;min-height:36px;font-weight:600}
+.tog[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.tog.f[aria-pressed="true"]{background:var(--warn);color:#fff;border-color:var(--warn)}
+.order{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.order li{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+.order .pos{font-family:var(--mono);font-weight:600;color:var(--muted);width:1.6em}
+.order .mv{display:flex;gap:4px}
+.order .mv button{border:1px solid var(--line);background:transparent;border-radius:6px;width:40px;height:40px;font-size:1.1rem}
+.order .mv button:disabled{opacity:.3}
+.order .num{font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+select,input[type=text],textarea{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:10px 12px;width:100%;min-height:44px}
+textarea{min-height:76px;resize:vertical}
+.code{font-family:var(--mono);font-size:1.25rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.field{display:grid;gap:6px}
+label,.lbl{font-weight:600;font-size:.95rem}
+.hint{border:1px dashed var(--line);border-radius:6px;padding:12px 16px}
+.hint .txt{background:var(--warn-bg);border-radius:6px;padding:10px 12px;margin-top:8px}
+.decls{margin:0;padding-left:1.3em;display:grid;gap:10px}
+.dec select{margin-top:6px}
+.lockgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.result{border-radius:6px;padding:12px 16px;font-weight:600}
+.result.bad{background:var(--warn-bg);color:var(--warn)}
+.result.ok{background:var(--ok-bg);color:var(--ok)}
+.vault{background:var(--surface);border:2px solid var(--accent);border-radius:8px;padding:22px 18px;text-align:center;display:grid;gap:10px}
+.word{font-size:clamp(2.2rem,11vw,4rem);font-weight:800;letter-spacing:.02em;color:var(--accent)}
+.score{font-family:var(--mono);font-size:1.1rem}
+.foot{margin-top:32px;padding-top:14px;border-top:1px solid var(--line);display:flex;gap:12px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:.85rem}
+.foot button{background:none;border:0;text-decoration:underline;color:var(--muted);padding:6px 0;min-height:36px}
+.testchip{background:var(--warn);color:#fff;font-family:var(--mono);font-size:.75rem;padding:2px 8px;border-radius:99px}
+@media (prefers-reduced-motion:no-preference){.btn,.tog,.team{transition:background .15s,border-color .15s}}
+[hidden]{display:none!important}
+html{color-scheme:light}
+body{margin:0}
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+  <div class="tape" aria-hidden="true"></div>
+  <header class="hero">
+    <div class="eyebrow">Linear Corp · Vertedero nº 7 · Puerta cerrada</div>
+    <h1>Escape Room del Vertedero</h1>
+  </header>
+
+  <div id="intro" hidden>
+    <div class="story">
+      <p>Sois el equipo de mantenimiento del Vertedero Lineal nº 7. Hace una hora se cerró la puerta y la llave inteligente se rompió, justo cuando acabó su garantía (qué casualidad).</p>
+      <p>La compuerta del compactador se cierra en <b>75 minutos</b>. El sistema de seguridad ha partido la clave de salida en 6 fragmentos, escondidos en 6 estaciones de la cinta transportadora. Resolvedlas, juntad la clave y abrid el cofre.</p>
+      <p>Pero ojo: la puerta solo se abre si <b>toda la clase</b> escapa.</p>
+    </div>
+    <h2>Normas</h2>
+    <ul class="rules" style="margin-top:12px">
+      <li>Usad <b>un solo dispositivo por equipo</b>. Empezáis en la estación con el número de vuestro equipo.</li>
+      <li>Cada estación dura 9 minutos más 1 de cambio. El cambio ocurre solo: la pantalla os dirá cuándo moveros.</li>
+      <li>Roles que rotan en cada estación: <b>lector</b>, <b>escriba</b>, <b>cronometrador</b> y <b>escéptico</b> (cuestiona la respuesta antes de darla por buena).</li>
+      <li>Cada estación tiene una pista. Abrirla resta 2 puntos. Cada intento fallido en la cerradura resta 3.</li>
+      <li>Si no termináis una estación, rotáis igualmente. Podréis volver a ella en la fase de cerradura.</li>
+      <li>La profesora no responde sobre las respuestas.</li>
+    </ul>
+    <h2 style="margin-top:24px">¿Qué equipo sois?</h2>
+    <div class="teams" id="teams" role="group" aria-label="Equipo"></div>
+    <p class="eyebrow" style="margin:0 0 10px">Pulsad "Empezar" todos a la vez, cuando lo diga la profesora.</p>
+    <button class="btn" id="startBtn" disabled>Empezar</button>
+  </div>
+
+  <div id="game" hidden>
+    <div class="bar">
+      <div class="status">
+        <div class="now" id="now"></div>
+        <div style="display:flex;gap:8px;align-items:center"><span id="testchip" class="testchip" hidden>Modo prueba</span><span class="pill">Compuerta <span class="clock" id="total">--:--</span></span></div>
+      </div>
+      <nav class="nav" id="nav" aria-label="Estaciones"></nav>
+    </div>
+    <main class="panel" id="panel"></main>
+  </div>
+
+  <div class="foot" id="foot" hidden>
+    <span id="teamTag"></span>
+    <button id="resetBtn">Reiniciar partida</button>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+var KEY='vertedero-escape-v1';
+var WORDS=['NADA','SE','TIRA','TODO','SE','TRANSFORMA'];
+var H={1:'457602d09098c861f774efe0471d039d5b5977435a5d34e0cfd0294be55deb00',
+2:'2b4e373eeb08b78673d43cbe0aaec9e89fc9eca0ad0cdff776113638c40c4598',
+3:'8a7f84697300fa6a8f8d89f37418698a321cfa644312107501b1658978ea77df',
+4:'1142320c475fbcb1dee5ded7d306bccda5201e3f40a138a471d0c515f53aa318',
+5:'b7478b560e914a5103b77f815cc74f21462926bd5926332c3f2bfa12a9687ecf',
+6:'ada27d9c6a538141666e2029ed01b27202d37cf2ec4e2bbe906ee15be9f8a1a0'};
+var SLOT=600, WORK=540, ROT=3600, TOTAL=4500;
+
+function sha256(s){
+  var K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  var h=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  var m=[],i,o;
+  for(i=0;i<s.length;i++)m.push(s.charCodeAt(i)&255);
+  var bits=m.length*8; m.push(0x80);
+  while(m.length%64!==56)m.push(0);
+  for(i=7;i>=0;i--)m.push(i>=4?0:(bits>>>(i*8))&255);
+  for(o=0;o<m.length;o+=64){
+    var w=new Array(64);
+    for(i=0;i<16;i++)w[i]=(m[o+4*i]<<24)|(m[o+4*i+1]<<16)|(m[o+4*i+2]<<8)|m[o+4*i+3];
+    for(i=16;i<64;i++){
+      var a1=w[i-15],c1=w[i-2];
+      var s0=((a1>>>7)|(a1<<25))^((a1>>>18)|(a1<<14))^(a1>>>3);
+      var s1=((c1>>>17)|(c1<<15))^((c1>>>19)|(c1<<13))^(c1>>>10);
+      w[i]=(w[i-16]+s0+w[i-7]+s1)|0;
+    }
+    var a=h[0],b=h[1],c=h[2],d=h[3],e=h[4],f=h[5],g=h[6],hh=h[7];
+    for(i=0;i<64;i++){
+      var S1=((e>>>6)|(e<<26))^((e>>>11)|(e<<21))^((e>>>25)|(e<<7));
+      var ch=(e&f)^(~e&g);
+      var t1=(hh+S1+ch+K[i]+w[i])|0;
+      var S0=((a>>>2)|(a<<30))^((a>>>13)|(a<<19))^((a>>>22)|(a<<10));
+      var mj=(a&b)^(a&c)^(b&c);
+      var t2=(S0+mj)|0;
+      hh=g;g=f;f=e;e=(d+t1)|0;d=c;c=b;b=a;a=(t1+t2)|0;
+    }
+    h=[(h[0]+a)|0,(h[1]+b)|0,(h[2]+c)|0,(h[3]+d)|0,(h[4]+e)|0,(h[5]+f)|0,(h[6]+g)|0,(h[7]+hh)|0];
+  }
+  return h.map(function(x){return ('00000000'+(x>>>0).toString(16)).slice(-8)}).join('');
+}
+function norm(v){return String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
+function isRight(n,v){return sha256('vertedero:'+norm(v))===H[n]}
+
+function def(){return {team:null,start:null,codes:{},notes:{},hints:{},fails:0,solved:false,
+  aid:{s1:{},s2:['A','B','C','D','E','F'],s3:{},s4:{},s6:['A','B','C','D','E','F']}}}
+var S=load();
+function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r),d=def();for(var k in d)if(o[k]!==undefined)d[k]=o[k];return d}}catch(e){}return def()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function isTest(){return location.hash==='#prueba'}
+
+/* ---------- contenido ---------- */
+var S1=[['A','La batería está pegada y no se puede cambiar sin romper la tapa.',7],
+['B','Se abre con tornillos estándar y la pantalla y la cámara son módulos intercambiables.',3],
+['C','El fabricante dejó de dar actualizaciones de seguridad a los 2 años.',5],
+['D','La tienda ofrece el móvil reacondicionado y con garantía.',2],
+['E','Cada modelo usa un cargador distinto, incompatible con los demás.',4],
+['F','Programa de recompra: se devuelve el móvil viejo a cambio de crédito en tienda.',6],
+['G','Viene en una caja con varias capas de plástico de un solo uso.',1],
+['H','El móvil roto se entrega a un gestor autorizado que recupera los metales.',8]];
+var S2=[['A','Fomentar el uso responsable, la reutilización y el consumo compartido.',5],
+['B','Logística inversa, reutilización, reciclado y valorización.',4],
+['C','Minimizar recursos no renovables, usar energías renovables y proveedores locales sostenibles.',6],
+['D','Transportes sostenibles y almacenes ecoeficientes.',9],
+['E','Soluciones innovadoras para alargar la vida útil y facilitar la reparación y el reciclaje.',8],
+['F','Reducir el consumo de recursos y minimizar el impacto ambiental y los residuos.',2]];
+var S3=[[1,'El ecodiseño busca reducir el impacto ambiental de un producto a lo largo de todo su ciclo de vida, no solo mejorar su funcionalidad.',128],
+[2,'Un portátil es más reciclable cuantos más materiales distintos y pegados lleva.',64],
+[3,'En Cradle to Cradle, un material puede volver a la tierra como nutriente biológico o a la industria como nutriente técnico.',32],
+[4,'La certificación Cradle to Cradle tiene solo tres niveles: básico, oro y platino.',16],
+[5,'La valorización consiste en enviar a vertedero lo que no se puede reciclar.',8],
+[6,'La economía circular puede crear empleo local en reparación, mantenimiento, reciclaje y logística inversa.',4],
+[7,'La obsolescencia programada busca que el producto dure lo máximo posible.',2],
+[8,'Diseñar productos duraderos y fáciles de desmontar es una práctica de ecodiseño.',1]];
+var S4C=[['Philips','Iluminación',3],['Patagonia','Ropa y equipamiento outdoor',8],['Renault','Automóviles',5],['Interface','Alfombras',2],['IKEA','Muebles',7],['Unilever','Bienes de consumo y envases',4]];
+var S4D=['Mi misión se llama Mission Zero. Las alfombras viejas se reciclan en nuevas y se sustituyen solo las piezas desgastadas.',
+'Reparo gratis cremalleras y costuras, y mis clientes compran y venden ropa usada con mi programa Worn Wear.',
+'Desarrollo envases totalmente reciclables y hago pilotos en los que el cliente devuelve el envase para reutilizarlo.',
+'No te vendo bombillas: te cobro por la luz que usas y yo me encargo del mantenimiento y del reciclaje.',
+'En mi planta de Choisy-le-Roi restauramos motores y cajas de cambios a su condición original.',
+'Devuelve tus muebles usados y te doy crédito en la tienda.'];
+var S6=[['A','Evaluación en la planta: ¿se puede reparar o reacondicionar?',4],
+['B','Entrega en un punto limpio, tienda o gestor autorizado.',3],
+['C','Reciclaje de los materiales y valorización energética de lo que no se puede reciclar.',7],
+['D','El usuario hace una copia de seguridad y borra sus datos de forma segura.',2],
+['E','Desmontaje y separación de materiales (metales, plásticos, baterías).',6],
+['F','Transporte a la planta de tratamiento (esto se llama logística inversa).',5]];
+var ASCII=[['A','41','H','48','O','4F','V','56'],['B','42','I','49','P','50','W','57'],['C','43','J','4A','Q','51','X','58'],['D','44','K','4B','R','52','Y','59'],['E','45','L','4C','S','53','Z','5A'],['F','46','M','4D','T','54','Espacio','20'],['G','47','N','4E','U','55','Dígito 2','32']];
+
+var TITLES={1:'Forense del móvil de Marta',2:'La cadena desordenada',3:'El informe del vertedero',4:'Quién es quién',5:'El mensaje cifrado',6:'El viaje del portátil roto'};
+var HINTS={1:'Hay exactamente 4 pruebas lineales. Una prueba es lineal si impide reparar, reutilizar o reciclar el producto.',
+2:'Empezad por la tarjeta que habla de materias primas y terminad por la que habla de lo que pasa cuando el producto ya no sirve. Las posiciones pares son la 2ª, la 4ª y la 6ª.',
+3:'Hay 4 afirmaciones verdaderas. Las falsas contradicen directamente lo que dice el dossier.',
+4:'Cada declaración encaja con el sector de una sola empresa. En la declaración 4 hay una pista sobre la luz.',
+5:'Cada pareja de cifras hexadecimales es una letra: 54 es la T. El mensaje tiene 7 caracteres y uno de ellos es un espacio.',
+6:'La primera tarjeta es lo que debe hacer el usuario antes de entregar el equipo. La última cierra el ciclo y devuelve los materiales a la industria.'};
+var HOWTO={1:'Suma los números de las pruebas que son prácticas de economía lineal.',
+2:'Suma los números de las tarjetas que quedan en las posiciones 2, 4 y 6.',
+3:'Suma los pesos de las afirmaciones verdaderas. Es un número binario de 8 bits: cada V es un 1 y cada F un 0.',
+4:'Suma los números de las empresas de las declaraciones 2, 4 y 6.',
+5:'Escribe el nombre del nivel que pide el mensaje, en mayúsculas.',
+6:'Multiplica el número de la primera tarjeta por el número de la última.'};
+var MISSION={1:'Decidid qué pruebas son prácticas de economía lineal.',2:'Ordenad las 6 tarjetas desde el origen del producto hasta el final de su vida.',3:'Marcad cada afirmación como verdadera (V) o falsa (F).',4:'Averiguad qué empresa habla en cada declaración.',5:'Descifrad el mensaje y responded a lo que pide.',6:'Ordenad los 6 pasos desde que el portátil se rompe hasta que sus materiales vuelven a usarse.'};
+
+function tbl(head,rows,cls){return '<div class="tw"><table><thead><tr>'+head.map(function(h,i){return '<th'+(cls&&cls[i]?' class="'+cls[i]+'"':'')+'>'+h+'</th>'}).join('')+'</tr></thead><tbody>'+rows.map(function(r){return '<tr>'+r.map(function(c,i){return '<td'+(cls&&cls[i]?' class="'+cls[i]+'"':'')+'>'+c+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>'}
+
+function orderList(key,data){
+  var ord=S.aid[key],map={};data.forEach(function(d){map[d[0]]=d});
+  return '<ol class="order" data-key="'+key+'">'+ord.map(function(L,i){var d=map[L];
+    return '<li><span class="pos">'+(i+1)+'.</span><span><b>'+L+'</b> · '+d[1]+' <span class="num">(nº '+d[2]+')</span></span><span class="mv">'+
+    '<button data-act="mv" data-key="'+key+'" data-i="'+i+'" data-d="-1" aria-label="Subir"'+(i===0?' disabled':'')+'>↑</button>'+
+    '<button data-act="mv" data-key="'+key+'" data-i="'+i+'" data-d="1" aria-label="Bajar"'+(i===ord.length-1?' disabled':'')+'>↓</button></span></li>'}).join('')+'</ol>';
+}
+
+function stationBody(n){
+  if(n===1){
+    return '<p>El móvil de Marta ha aparecido en el vertedero con 8 pruebas a su alrededor. Hay que saber cuáles son síntomas de economía lineal.</p>'+
+    '<div class="callout"><b>Dato clave:</b> en la economía <b>lineal</b> el producto sigue el camino extraer, producir, consumir y desechar, y sus materiales se pierden. En la <b>circular</b> el producto o sus materiales vuelven al ciclo mediante reparación, reutilización o reciclaje.</div>'+
+    tbl(['Prueba','Descripción','Nº','Marcar'],S1.map(function(r){var on=!!S.aid.s1[r[0]];
+      return ['<b>'+r[0]+'</b>',r[1],r[2],'<button class="tog" data-act="s1" data-k="'+r[0]+'" aria-pressed="'+on+'">Lineal</button>']}),['','','n','n']);
+  }
+  if(n===2){
+    return '<p>Para repensar un producto, la empresa analiza su <b>ciclo de vida</b> y se pregunta qué puede mejorar en cada etapa. Estas son las 6 preguntas, desordenadas. Usad las flechas para ordenarlas.</p>'+orderList('s2',S2);
+  }
+  if(n===3){
+    return '<p>El guardián dejó un dossier y 8 afirmaciones. Una puerta binaria solo se abre si juzgáis bien cada una.</p>'+
+    '<div class="story" style="margin:0"><h3 style="margin-bottom:8px">Dossier</h3><ul class="rules">'+
+    '<li><b>Ecodiseño:</b> metodología que se aplica al diseñar un producto o servicio teniendo en cuenta no solo su funcionalidad, sino reducir su impacto ambiental a lo largo de todo su ciclo de vida. Criterios: usar menos material, facilitar el desmontaje (para reparar por partes y reciclar mejor), materiales sostenibles (reciclables, preferiblemente un único material), durabilidad, reutilización e innovación tecnológica.</li>'+
+    '<li><b>Cradle to Cradle (de la cuna a la cuna):</b> propone usar bienes y materiales duraderos que no acaben desechados, sino que vuelvan a reutilizarse. Todo puede volver a la tierra como nutriente biológico o a la industria como nutriente técnico. Su certificación reconoce cinco niveles: básico, bronce, plata, oro y platino.</li>'+
+    '<li><b>Economía circular:</b> cierra el ciclo mediante reutilización, reparación, actualización, reciclaje o valorización (aprovechar energéticamente los residuos que no se pueden reciclar). Genera empleo local en reparación, mantenimiento, reciclaje y logística inversa.</li>'+
+    '<li><b>Obsolescencia programada:</b> decisión del fabricante de que un producto tenga una vida útil limitada de antemano, para forzar su sustitución.</li></ul></div>'+
+    tbl(['Nº','Afirmación','Peso','¿V o F?'],S3.map(function(r){var v=S.aid.s3[r[0]];
+      return [r[0],r[1],r[2],'<span style="display:flex;gap:6px"><button class="tog" data-act="s3" data-k="'+r[0]+'" data-v="V" aria-pressed="'+(v==='V')+'">V</button><button class="tog f" data-act="s3" data-k="'+r[0]+'" data-v="F" aria-pressed="'+(v==='F')+'">F</button></span>']}),['n','','n','n']);
+  }
+  if(n===4){
+    var opts='<option value="">Elegir empresa…</option>'+S4C.map(function(c){return '<option>'+c[0]+'</option>'}).join('');
+    return '<p>Seis empresas han dejado su huella en el vertedero. Sus declaraciones llegan sin firma.</p>'+
+    tbl(['Empresa','Sector','Nº'],S4C.map(function(c){return ['<b>'+c[0]+'</b>',c[1],c[2]]}),['','','n'])+
+    '<h3>Declaraciones</h3><ol class="decls">'+S4D.map(function(d,i){var sel=S.aid.s4[i]||'';
+      return '<li class="dec">«'+d+'»<select data-act="s4" data-i="'+i+'" aria-label="Empresa de la declaración '+(i+1)+'">'+opts.replace('<option>'+sel+'</option>','<option selected>'+sel+'</option>').replace('<option value="">','<option value=""'+(sel?'':' selected')+'>')+'</select></li>'}).join('')+'</ol>';
+  }
+  if(n===5){
+    return '<p>El ordenador del vertedero guarda un mensaje en <b>ASCII hexadecimal</b>. Cuando lo descifréis, obedecedlo.</p>'+
+    '<div class="mission" style="border-left-color:var(--warn)"><div class="eyebrow">Mensaje</div><div class="code" style="text-transform:none">54 4F 50 20 43 32 43</div></div>'+
+    '<h3>Tabla ASCII (hexadecimal)</h3>'+tbl(['Letra','Hex','Letra','Hex','Letra','Hex','Letra','Hex'],ASCII,['n','n','n','n','n','n','n','n'])+
+    '<div class="callout"><b>Dato clave:</b> C2C (Cradle to Cradle) es una certificación mundial para productos seguros, circulares y fabricados de forma responsable. Tiene cinco niveles, aquí en desorden: oro, básico, platino, plata y bronce. Pensad en las medallas para ordenarlos de menos a más exigente.</div>';
+  }
+  return '<p>Un portátil roto no debería acabar en el cubo de la basura. Este es el recorrido correcto de un residuo electrónico, desordenado. Usad las flechas para ordenarlo.</p>'+orderList('s6',S6);
+}
+
+var askHint=null;
+function stationHTML(n){
+  var opened=!!S.hints[n];
+  var hintBox;
+  if(opened) hintBox='<div class="hint"><b>Pista abierta</b> (−2 puntos)<div class="txt">'+HINTS[n]+'</div></div>';
+  else if(askHint===n) hintBox='<div class="hint"><p style="margin:0 0 8px">Abrir la pista resta 2 puntos. ¿Seguro?</p><button class="btn" data-act="hintGo" data-n="'+n+'">Sí, abrir pista</button> <button class="btn ghost" data-act="hintNo">No</button></div>';
+  else hintBox='<div class="hint"><button class="btn ghost" data-act="hintAsk" data-n="'+n+'">Necesito una pista</button></div>';
+  return '<div class="eyebrow">Estación '+n+' de 6</div><h2>'+TITLES[n]+'</h2>'+
+  '<div class="mission"><b>Misión:</b> '+MISSION[n]+'<br><span style="color:var(--muted)"><b>Código:</b> '+HOWTO[n]+'</span></div>'+
+  '<div class="body">'+stationBody(n)+'</div>'+
+  '<div class="field"><label for="code'+n+'">Código de la estación '+n+'</label><input type="text" id="code'+n+'" class="code" data-code="'+n+'" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="'+(n===5?'text':'numeric')+'"></div>'+
+  '<div class="field"><label for="note'+n+'">Notas del equipo</label><textarea id="note'+n+'" data-note="'+n+'" placeholder="Cuentas, dudas, descartes…"></textarea></div>'+hintBox;
+}
+
+function lockHTML(){
+  var hints=Object.keys(S.hints).length, score=Math.max(0,60-3*S.fails-2*hints);
+  var rows='';for(var n=1;n<=6;n++)rows+='<div class="field"><label for="lk'+n+'">Estación '+n+'</label><input type="text" id="lk'+n+'" class="code" data-code="'+n+'" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>';
+  var vault='';
+  if(S.solved){
+    var w=WORDS[(S.team||1)-1];
+    vault='<div class="vault"><div class="eyebrow">Cofre abierto · equipo '+(S.team||1)+'</div><div>Vuestra palabra de la frase de salida es</div><div class="word">'+w+'</div>'+
+    '<div class="score">Puntos: '+score+' (60 base − '+3*S.fails+' por intentos − '+2*hints+' por pistas)</div>'+
+    '<p style="margin:0">Escribid la palabra en la pizarra. Cuando estén las 6, la clase decide el orden y dice la frase a la vez. Mientras, ayudad a los equipos que siguen atascados: orientad, sin dar la respuesta (+2 puntos por cada equipo al que ayudéis).</p></div>';
+  }
+  return '<div class="eyebrow">Cerradura</div><h2>La combinación</h2>'+
+  '<p>Escribid los 6 códigos en orden de estación. La cerradura solo dice cuántos son correctos, no cuáles. Podéis volver a cualquier estación para revisar.</p>'+
+  '<div class="lockgrid">'+rows+'</div>'+
+  '<div><button class="btn" id="checkBtn"'+(S.solved?' disabled':'')+'>Comprobar combinación</button> <span class="pill">Fallos: '+S.fails+'</span></div>'+
+  '<div id="lockResult" aria-live="polite"></div>'+vault;
+}
+
+/* ---------- estado y render ---------- */
+var view=null,lastKey='',tickId=null;
+function phase(){
+  if(isTest())return {mode:'test'};
+  if(!S.start)return {mode:'intro'};
+  var e=(Date.now()-S.start)/1000;
+  if(e<ROT){var slot=Math.floor(e/SLOT);return {mode:'rotate',e:e,slot:slot,st:((S.team-1+slot)%6)+1,sec:e%SLOT}}
+  return {mode:'lock',e:e};
+}
+function mmss(s){s=Math.max(0,Math.floor(s));var m=Math.floor(s/60),r=s%60;return (m<10?'0':'')+m+':'+(r<10?'0':'')+r}
+var el=function(id){return document.getElementById(id)};
+
+function render(){
+  var p=phase(),intro=el('intro'),game=el('game'),foot=el('foot');
+  el('testchip').hidden=!isTest();
+  if(p.mode==='intro'){intro.hidden=false;game.hidden=true;foot.hidden=true;lastKey='intro';return}
+  intro.hidden=true;game.hidden=false;foot.hidden=false;
+  el('teamTag').textContent=isTest()?'Vista de profesora: todo abierto':'Equipo '+S.team;
+  var key=p.mode+(p.st||'');
+  if(key!==lastKey||view===null){lastKey=key;view=p.mode==='rotate'?'s'+p.st:p.mode==='lock'?'lock':(view||'s1')}
+  drawNav(p);drawPanel();tick();
+}
+function drawNav(p){
+  var h='';
+  for(var n=1;n<=6;n++){
+    var dis=p.mode==='rotate'&&p.st!==n;
+    h+='<button data-go="s'+n+'"'+(view==='s'+n?' aria-current="true"':'')+(dis?' disabled':'')+'>Estación '+n+(S.codes[n]?'<span class="dot" aria-label="con código"></span>':'')+'</button>';
+  }
+  h+='<button data-go="lock"'+(view==='lock'?' aria-current="true"':'')+(p.mode==='rotate'?' disabled':'')+'>Cerradura'+(S.solved?'<span class="dot"></span>':'')+'</button>';
+  el('nav').innerHTML=h;
+}
+function drawPanel(){
+  var pn=el('panel');
+  if(view==='lock')pn.innerHTML=lockHTML();
+  else pn.innerHTML=stationHTML(parseInt(view.slice(1),10));
+  var i;
+  var codes=pn.querySelectorAll('[data-code]');
+  for(i=0;i<codes.length;i++)codes[i].value=S.codes[codes[i].getAttribute('data-code')]||'';
+  var notes=pn.querySelectorAll('[data-note]');
+  for(i=0;i<notes.length;i++)notes[i].value=S.notes[notes[i].getAttribute('data-note')]||'';
+}
+function tick(){
+  var p=phase(),now=el('now'),tot=el('total');
+  if(p.mode==='test'){now.textContent='Todas las estaciones abiertas';tot.textContent='--:--';return}
+  if(p.mode==='intro')return;
+  var left=TOTAL-p.e;
+  tot.textContent=mmss(left);tot.className='clock'+(left<300?' urgent':'');
+  if(p.mode==='rotate'){
+    if(p.sec>=WORK){var nx=(p.st%6)+1;now.innerHTML='<span class="urgent">¡Cambio! Id a la estación '+nx+'</span> · '+mmss(SLOT-p.sec)}
+    else now.innerHTML='Estación '+p.st+' · quedan <span class="clock'+(WORK-p.sec<60?' urgent':'')+'">'+mmss(WORK-p.sec)+'</span>';
+  }else{
+    now.textContent=left>0?'Fase de cerradura: probad la combinación':'La compuerta se ha cerrado. Avisad a la profesora.';
+  }
+  var key=p.mode+(p.st||'');
+  if(key!==lastKey)render();
+}
+
+/* ---------- eventos ---------- */
+document.addEventListener('click',function(ev){
+  var t=ev.target.closest('button');if(!t)return;
+  if(t.id==='startBtn'){S.start=Date.now();view=null;save();render();window.scrollTo(0,0);return}
+  if(t.classList.contains('team')){S.team=parseInt(t.getAttribute('data-team'),10);save();drawTeams();return}
+  if(t.id==='resetBtn'){
+    if(t.getAttribute('data-ask')){S=def();save();view=null;lastKey='';t.removeAttribute('data-ask');t.textContent='Reiniciar partida';askHint=null;drawTeams();render();window.scrollTo(0,0)}
+    else{t.setAttribute('data-ask','1');t.textContent='Pulsa otra vez para borrar todo el progreso'}
+    return;
+  }
+  var go=t.getAttribute('data-go');if(go){view=go;askHint=null;drawNav(phase());drawPanel();window.scrollTo(0,0);return}
+  var act=t.getAttribute('data-act');
+  if(act==='s1'){var k=t.getAttribute('data-k');S.aid.s1[k]=!S.aid.s1[k];save();t.setAttribute('aria-pressed',String(!!S.aid.s1[k]))}
+  else if(act==='s3'){var k3=t.getAttribute('data-k'),v=t.getAttribute('data-v');S.aid.s3[k3]=S.aid.s3[k3]===v?null:v;save();
+    var sib=t.parentNode.querySelectorAll('button');for(var i=0;i<sib.length;i++)sib[i].setAttribute('aria-pressed',String(S.aid.s3[k3]===sib[i].getAttribute('data-v')))}
+  else if(act==='mv'){var key=t.getAttribute('data-key'),ix=parseInt(t.getAttribute('data-i'),10),d=parseInt(t.getAttribute('data-d'),10),arr=S.aid[key],j=ix+d;
+    if(j>=0&&j<arr.length){var x=arr[ix];arr[ix]=arr[j];arr[j]=x;save();drawPanel()}}
+  else if(act==='hintAsk'){askHint=parseInt(t.getAttribute('data-n'),10);drawPanel()}
+  else if(act==='hintNo'){askHint=null;drawPanel()}
+  else if(act==='hintGo'){S.hints[parseInt(t.getAttribute('data-n'),10)]=true;askHint=null;save();drawPanel()}
+  if(t.id==='checkBtn')checkLock();
+});
+document.addEventListener('change',function(ev){var t=ev.target;
+  if(t.getAttribute&&t.getAttribute('data-act')==='s4'){S.aid.s4[t.getAttribute('data-i')]=t.value;save()}});
+document.addEventListener('input',function(ev){var t=ev.target;if(!t.getAttribute)return;
+  var c=t.getAttribute('data-code');
+  if(c){S.codes[c]=t.value;save();var all=document.querySelectorAll('[data-code="'+c+'"]');for(var i=0;i<all.length;i++)if(all[i]!==t)all[i].value=t.value;
+    var dots=!!norm(t.value);var nb=el('nav').querySelector('[data-go="s'+c+'"]');if(nb){var d=nb.querySelector('.dot');if(dots&&!d)nb.insertAdjacentHTML('beforeend','<span class="dot"></span>');if(!dots&&d)d.remove()}return}
+  var nn=t.getAttribute('data-note');if(nn){S.notes[nn]=t.value;save()}});
+window.addEventListener('hashchange',function(){lastKey='';view=null;render()});
+
+function checkLock(){
+  var ok=0,n;for(n=1;n<=6;n++)if(isRight(n,S.codes[n]))ok++;
+  var r=el('lockResult');
+  if(ok===6){S.solved=true;save();drawPanel();drawNav(phase());return}
+  S.fails++;save();
+  var hints=Object.keys(S.hints).length;
+  drawPanel();
+  el('lockResult').innerHTML='<div class="result bad">'+ok+' de 6 correctos. Revisad las estaciones y probad otra vez (−3 puntos).</div>';
+}
+
+function drawTeams(){
+  var h='';for(var n=1;n<=6;n++)h+='<button class="team" data-team="'+n+'" aria-pressed="'+(S.team===n)+'">Equipo '+n+'</button>';
+  el('teams').innerHTML=h;el('startBtn').disabled=!S.team;
+}
+
+drawTeams();render();
+tickId=setInterval(tick,1000);
+window.__vertedero={sha256:sha256,isRight:isRight};
+})();
+</script>
+
+</body>
+</html>
