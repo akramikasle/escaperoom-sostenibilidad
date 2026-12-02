@@ -1403,6 +1403,61 @@ kbd {
   font-size: 9px;
 }
 
+.assignment-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 10px;
+  padding: 9px 10px;
+  border: 1px solid rgba(110, 242, 196, 0.2);
+  border-radius: 9px;
+  background: rgba(110, 242, 196, 0.04);
+}
+
+.assignment-card.has-task {
+  border-color: rgba(255, 200, 87, 0.3);
+  background: rgba(255, 200, 87, 0.06);
+}
+
+.assignment-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted-2);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.assignment-head em {
+  color: var(--amber);
+  font-style: normal;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.assignment-card > strong {
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.assignment-card.is-clear > strong {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.assignment-station {
+  color: var(--mint);
+  font-size: 9px;
+}
+
+.assignment-shared {
+  color: var(--muted-2);
+  font-size: 8.5px;
+  line-height: 1.4;
+}
+
 .boss-block {
   margin-top: 12px;
   padding-top: 10px;
@@ -2311,6 +2366,25 @@ kbd {
   line-height: 1.35;
 }
 
+.item-owner {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted-2);
+  font-size: 8px;
+  font-style: normal;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.item-owner.is-mine {
+  color: var(--amber);
+}
+
+.item-button.is-mine:not(.is-active) {
+  border-color: rgba(255, 200, 87, 0.2);
+}
+
 .item-state {
   grid-column: 2;
   color: var(--muted-2);
@@ -2352,6 +2426,63 @@ kbd {
   color: var(--muted);
   font-size: 12px;
   line-height: 1.55;
+}
+
+.item-assignment {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 9px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.item-assignment span {
+  color: var(--muted-2);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.item-assignment strong {
+  color: var(--mint);
+  font-size: 10.5px;
+}
+
+.item-assignment.is-other strong {
+  color: var(--amber);
+}
+
+.item-assignment em {
+  margin-left: auto;
+  color: var(--muted-2);
+  font-size: 8.5px;
+  font-style: normal;
+}
+
+.assignment-note {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 200, 87, 0.25);
+  border-radius: 8px;
+  background: rgba(255, 200, 87, 0.05);
+}
+
+.assignment-note > span {
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+.assignment-note p {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
 }
 
 .choice-grid {
@@ -2840,6 +2971,113 @@ kbd {
   font-size: 11.5px;
 }
 
+/* ---------- Escaleras ---------- */
+
+.stairs-modal {
+  width: min(100%, 680px);
+}
+
+.stairs-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 16px 20px;
+}
+
+.stairs-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--muted);
+  text-align: left;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.stairs-choice.is-unlocked {
+  border-color: rgba(110, 242, 196, 0.28);
+  background: rgba(110, 242, 196, 0.05);
+}
+
+.stairs-choice:hover:not(:disabled) {
+  border-color: rgba(110, 242, 196, 0.55);
+  background: rgba(110, 242, 196, 0.09);
+}
+
+.stairs-choice.is-locked,
+.stairs-choice.is-empty {
+  opacity: 0.55;
+}
+
+.stairs-choice.is-locked {
+  cursor: not-allowed;
+}
+
+.stairs-arrow {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(110, 242, 196, 0.08);
+  color: var(--mint);
+  font-size: 24px;
+  line-height: 1;
+}
+
+.stairs-choice > span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.stairs-choice em {
+  color: var(--muted-2);
+  font-size: 8px;
+  font-style: normal;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.stairs-choice strong {
+  color: var(--text);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+.stairs-choice > span:last-child > span {
+  color: var(--muted-2);
+  font-size: 9.5px;
+  line-height: 1.45;
+}
+
+.stairs-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--line);
+}
+
+.stairs-footer p {
+  flex: 1;
+  color: var(--muted-2);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.stairs-footer .btn {
+  flex-shrink: 0;
+  min-height: 36px;
+  font-size: 11.5px;
+}
+
 /* ---------- Expediente ---------- */
 
 .drawer-scrim {
@@ -2953,6 +3191,85 @@ kbd {
   color: var(--muted);
   font-size: 11px;
   line-height: 1.55;
+}
+
+.task-summary {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.task-summary strong {
+  color: var(--amber);
+  font-family: var(--mono);
+  font-size: 24px;
+  line-height: 1;
+}
+
+.task-summary span {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.task-row {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: start;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.task-row.is-done {
+  border-color: rgba(110, 242, 196, 0.18);
+  background: rgba(110, 242, 196, 0.03);
+  opacity: 0.72;
+}
+
+.task-check {
+  color: var(--amber);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.task-row.is-done .task-check {
+  color: var(--mint);
+}
+
+.task-row > div {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.task-row strong {
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.task-row em {
+  color: var(--muted-2);
+  font-size: 8.5px;
+  font-style: normal;
+}
+
+.task-owner {
+  max-width: 130px;
+  color: var(--muted-2);
+  font-size: 8.5px;
+  line-height: 1.35;
+  text-align: right;
 }
 
 .explain-list {
@@ -4802,6 +5119,19 @@ kbd {
 
   .elevator-side .btn {
     margin-top: 4px;
+  }
+
+  .stairs-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stairs-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .stairs-footer .btn {
+    width: 100%;
   }
 
   .lobby-card {

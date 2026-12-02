@@ -9,6 +9,7 @@ import { PUBLIC_GAME } from '../shared/public';
 import type {
   ChatMessage,
   ClientMessage,
+  FloorAssignments,
   FloorProgressView,
   ItemStat,
   Phase,
@@ -26,10 +27,12 @@ import type {
 import { clampToRoom, normalizeYaw, spawnFor } from '../shared/world';
 import type { Env } from './env';
 
-const STORAGE_KEY = 'torre-room-v1';
+const STORAGE_KEY = 'torre-room-v2';
 const MAX_CHAT = 40;
 const DEFAULT_DURATION = 60;
 const BOSS_MAX = 100;
+const MAX_FLOOR = FLOORS.length - 1;
+const BOSS_STATION = 'f4-boss';
 const COLORS = ['#f4b942', '#4fd1c5', '#f87171', '#a78bfa', '#60a5fa', '#f472b6', '#34d399', '#fbbf24'];
 const EMOTES = new Set(['👋', '💡', '✅', '🤔', '🌱', '🔥']);
 const NAME_MAX = 20;
@@ -65,6 +68,7 @@ interface RoomState {
   greenwash: number;
   timeUpAnnounced: boolean;
   floors: Record<number, FloorRuntime>;
+  assignments: Record<number, FloorAssignments>;
   players: Record<string, PlayerRecord>;
   chat: ChatMessage[];
   eventSeq: number;
@@ -85,6 +89,12 @@ function blankFloors(): Record<number, FloorRuntime> {
   return floors;
 }
 
+function blankAssignments(): Record<number, FloorAssignments> {
+  const assignments: Record<number, FloorAssignments> = {};
+  for (const floor of FLOORS) assignments[floor.id] = {};
+  return assignments;
+}
+
 function blankRoom(code: string): RoomState {
   return {
     code,
@@ -98,6 +108,7 @@ function blankRoom(code: string): RoomState {
     greenwash: 0,
     timeUpAnnounced: false,
     floors: blankFloors(),
+    assignments: blankAssignments(),
     players: {},
     chat: [],
     eventSeq: 0,
@@ -137,7 +148,8 @@ function migrate(raw: Partial<RoomState>, code: string): RoomState {
     ...raw,
     code,
     settings: { ...base.settings, ...(raw.settings ?? {}) },
-    floors: { ...base.floors, ...(raw.floors ?? {}) },
+    floors: {},
+    assignments: blankAssignments(),
     players: {},
     chat: Array.isArray(raw.chat) ? raw.chat.slice(-MAX_CHAT) : [],
     stats: raw.stats ?? {},
@@ -148,16 +160,23 @@ function migrate(raw: Partial<RoomState>, code: string): RoomState {
     merged.players[id] = normalizePlayer(player, id, Date.now());
   }
   for (const floor of FLOORS) {
-    const runtime = merged.floors[floor.id] ?? blankFloorRuntime();
+    const runtime = raw.floors?.[floor.id] ?? blankFloorRuntime();
     merged.floors[floor.id] = {
       solved: runtime.solved ?? {},
       explanations: runtime.explanations ?? {},
       contributors: Array.isArray(runtime.contributors) ? runtime.contributors : [],
       complete: Boolean(runtime.complete),
     };
+    const assignments = raw.assignments?.[floor.id] ?? {};
+    merged.assignments[floor.id] = {};
+    for (const [itemId, owners] of Object.entries(assignments)) {
+      if (Array.isArray(owners)) {
+        merged.assignments[floor.id][itemId] = owners.filter((owner) => typeof owner === 'string');
+      }
+    }
   }
   merged.bossHp = Math.max(0, Math.min(BOSS_MAX, Number(merged.bossHp) || 0));
-  merged.maxUnlocked = Math.max(0, Math.min(5, Number(merged.maxUnlocked) || 0));
+  merged.maxUnlocked = Math.max(0, Math.min(MAX_FLOOR, Number(merged.maxUnlocked) || 0));
   merged.greenwash = Math.max(0, Math.min(100, Number(merged.greenwash) || 0));
   return merged;
 }
@@ -283,6 +302,7 @@ export class GameRoom extends DurableObject<Env> {
       if (!this.positions.has(id)) {
         this.positions.set(id, { ...spawn, floor: player.floor, moving: false });
       }
+      if (this.state.phase === 'playing') this.ensurePlayerAssignments(id, player.floor);
     }
 
     this.send(server, {
@@ -394,6 +414,7 @@ export class GameRoom extends DurableObject<Env> {
   private publicRoom(): PublicRoom {
     const now = Date.now();
     const floors: Record<number, FloorProgressView> = {};
+    const assignments: Record<number, FloorAssignments> = {};
     for (const floor of FLOORS) {
       const runtime = this.state.floors[floor.id] ?? blankFloorRuntime();
       floors[floor.id] = {
@@ -402,6 +423,7 @@ export class GameRoom extends DurableObject<Env> {
         complete: runtime.complete,
         contributors: runtime.contributors,
       };
+      assignments[floor.id] = this.state.assignments[floor.id] ?? {};
     }
     return {
       code: this.state.code,
@@ -421,6 +443,7 @@ export class GameRoom extends DurableObject<Env> {
       totalScore: Object.values(this.state.players).reduce((sum, player) => sum + player.score, 0),
       online: this.onlineStudents(),
       floors,
+      assignments,
       settings: this.state.settings,
       event: this.state.event,
       serverTime: now,
@@ -552,6 +575,75 @@ export class GameRoom extends DurableObject<Env> {
     const floor = getFloor(floorId);
     if (!floor) return 0;
     return floor.stations.reduce((sum, station) => sum + station.items.length, 0);
+  }
+
+  private floorItemIds(floorId: number): string[] {
+    const floor = getFloor(floorId);
+    if (!floor) return [];
+    return floor.stations.flatMap((station) => station.items.map((item) => item.id));
+  }
+
+  private playerPendingTasks(playerId: string, floorId: number): string[] {
+    const floor = getFloor(floorId);
+    const runtime = this.state.floors[floorId];
+    if (!floor || !runtime) return [];
+    const assignments = this.state.assignments[floorId] ?? {};
+    const solved = new Set(Object.values(runtime.solved ?? {}).flat());
+    return this.floorItemIds(floorId).filter(
+      (itemId) => !solved.has(itemId) && (assignments[itemId] ?? []).includes(playerId),
+    );
+  }
+
+  /**
+   * Reparte las tareas de una planta entre las personas indicadas.
+   * Cada reto pendiente tiene al menos una persona responsable y cada persona
+   * recibe al menos una tarea si quedan retos por resolver. Si hay más gente
+   * que retos, varias personas comparten la misma tarea.
+   */
+  private ensureFloorAssignments(floorId: number, playerIds: string[]): boolean {
+    const runtime = this.state.floors[floorId];
+    if (!runtime) return false;
+    const itemIds = this.floorItemIds(floorId);
+    if (!this.state.assignments[floorId]) this.state.assignments[floorId] = {};
+    const assignments = this.state.assignments[floorId];
+    const solved = new Set(Object.values(runtime.solved ?? {}).flat());
+    const players = [...new Set(playerIds)].filter((id) => Boolean(this.state.players[id]));
+    if (players.length === 0) return false;
+
+    let changed = false;
+    let cursor = 0;
+    for (const itemId of itemIds) {
+      if (!assignments[itemId]) assignments[itemId] = [];
+      if (assignments[itemId].length > 0 || solved.has(itemId)) continue;
+      assignments[itemId].push(players[cursor % players.length]);
+      cursor += 1;
+      changed = true;
+    }
+
+    for (const playerId of players) {
+      const hasTask = itemIds.some(
+        (itemId) => !solved.has(itemId) && (assignments[itemId] ?? []).includes(playerId),
+      );
+      if (hasTask) continue;
+      const pending = itemIds
+        .filter((itemId) => !solved.has(itemId))
+        .sort(
+          (a, b) =>
+            (assignments[a]?.length ?? 0) - (assignments[b]?.length ?? 0) ||
+            a.localeCompare(b),
+        );
+      const target = pending[0];
+      if (!target) continue;
+      assignments[target] ??= [];
+      assignments[target].push(playerId);
+      changed = true;
+    }
+
+    return changed;
+  }
+
+  private ensurePlayerAssignments(playerId: string, floorId: number): boolean {
+    return this.ensureFloorAssignments(floorId, [...this.onlineIds(), playerId]);
   }
 
   private addChat(message: ChatMessage): void {
@@ -689,7 +781,7 @@ export class GameRoom extends DurableObject<Env> {
 
   private async handleFloor(attachment: Attachment, floor: number): Promise<void> {
     if (this.state.phase !== 'playing') return;
-    if (!Number.isInteger(floor) || floor < 0 || floor > 5) return;
+    if (!Number.isInteger(floor) || floor < 0 || floor > MAX_FLOOR) return;
     const player = this.state.players[attachment.id];
     if (!player) return;
     if (floor > this.state.maxUnlocked) {
@@ -701,15 +793,17 @@ export class GameRoom extends DurableObject<Env> {
       return;
     }
     if (player.floor === floor) return;
+    const previousFloor = player.floor;
     player.floor = floor;
     this.positions.set(attachment.id, { ...spawnFor(floor), floor, moving: false });
+    this.ensurePlayerAssignments(attachment.id, floor);
     await this.save();
     this.broadcastPlayers();
     this.broadcastWires();
     this.sendToId(attachment.id, {
       t: 'toast',
       kind: 'success',
-      text: `Has subido a la planta ${floor + 1}: ${FLOORS[floor].name}.`,
+      text: `${floor > previousFloor ? 'Has subido' : 'Has bajado'} a la planta ${floor + 1}: ${FLOORS[floor].name}.`,
     });
     this.sendTeacherState();
   }
@@ -801,22 +895,33 @@ export class GameRoom extends DurableObject<Env> {
     const validChoices = new Set((item.options ?? station.targets).map((target) => target.id));
     if (!validChoices.has(choice)) return;
 
-    const online = this.onlineStudents();
-    const contributorsTarget = Math.min(6, Math.max(1, online));
-    const cap = Math.max(1, Math.ceil(this.floorTotal(floor.id) / contributorsTarget));
-    const contributed = player.contributions[floor.id] ?? 0;
-    if (this.state.settings.participationGate && online > 1 && contributed >= cap) {
-      this.sendToId(attachment.id, {
-        t: 'result',
-        ok: false,
-        explain: `Cada persona puede resolver ${cap} retos por planta. Ya has hecho tu parte en esta planta: deja que otra persona continúe y ayúdala desde el chat.`,
-        points: 0,
-        station: stationId,
-        item: itemId,
-        floor: floor.id,
-        message: 'Turno compartido',
-      });
-      return;
+    const onlineSet = this.onlineIds();
+    const assignments = (this.state.assignments[floor.id] ??= {});
+    const owners = assignments[item.id] ?? [];
+    if (this.state.settings.participationGate && owners.length > 0 && !owners.includes(player.id)) {
+      const pending = this.playerPendingTasks(player.id, floor.id);
+      const ownerActive = owners.some(
+        (ownerId) =>
+          ownerId !== player.id &&
+          onlineSet.has(ownerId) &&
+          this.state.players[ownerId]?.floor === floor.id,
+      );
+      if (pending.length > 0 && ownerActive) {
+        const pendingItem = floor.stations
+          .flatMap((candidate) => candidate.items)
+          .find((candidate) => candidate.id === pending[0]);
+        this.sendToId(attachment.id, {
+          t: 'result',
+          ok: false,
+          explain: `Tu tarea asignada es «${pendingItem?.label ?? 'la que aparece en el HUD'}». Termínala primero; después podrás ayudar con las demás.`,
+          points: 0,
+          station: stationId,
+          item: itemId,
+          floor: floor.id,
+          message: 'Tarea asignada',
+        });
+        return;
+      }
     }
 
     const stat = (this.state.stats[item.id] ??= { attempts: 0, correct: 0 });
@@ -831,14 +936,18 @@ export class GameRoom extends DurableObject<Env> {
       const bonus = Math.min(50, Math.max(0, (player.streak - 1) * 10));
       const points = station.points + bonus;
       player.score += points;
-      player.contributions[floor.id] = contributed + 1;
+      player.contributions[floor.id] = (player.contributions[floor.id] ?? 0) + 1;
       if (!runtime.contributors.includes(player.id)) runtime.contributors.push(player.id);
       runtime.explanations[item.id] = item.explain;
       if (!runtime.solved[station.id]) runtime.solved[station.id] = [];
       runtime.solved[station.id].push(item.id);
 
+      // Quien resuelve una tarea compartida pasa a ser responsable de ella.
+      if (!assignments[item.id]) assignments[item.id] = [];
+      if (!assignments[item.id].includes(player.id)) assignments[item.id].push(player.id);
+
       let bossHp = this.state.bossHp;
-      if (station.id === 'f5-boss') {
+      if (station.id === BOSS_STATION) {
         bossHp = Math.max(0, bossHp - Math.ceil(BOSS_MAX / station.items.length));
         this.state.bossHp = bossHp;
       }
@@ -846,17 +955,20 @@ export class GameRoom extends DurableObject<Env> {
       const completedNow = this.floorComplete(floor.id) && !runtime.complete;
       if (completedNow) {
         runtime.complete = true;
-        this.state.maxUnlocked = Math.min(5, Math.max(this.state.maxUnlocked, floor.id + 1));
+        this.state.maxUnlocked = Math.min(MAX_FLOOR, Math.max(this.state.maxUnlocked, floor.id + 1));
+        if (floor.id < MAX_FLOOR) {
+          this.ensureFloorAssignments(floor.id + 1, [...this.onlineIds()]);
+        }
         for (const id of this.onlineIds()) {
           const other = this.state.players[id];
           if (other) other.score += 100;
         }
         this.emitEvent(
           'floor',
-          `Planta ${floor.id + 1} completada: ${floor.name}. Habéis conseguido el sello «${floor.word}». El ascensor ya está disponible.`,
+          `Planta ${floor.id + 1} completada: ${floor.name}. Habéis conseguido el sello «${floor.word}». El ascensor y las escaleras ya están disponibles.`,
           floor.word,
         );
-        if (floor.id === 5) {
+        if (floor.id === MAX_FLOOR) {
           this.state.phase = 'ended';
           this.state.endedAt = Date.now();
           this.state.bossHp = 0;
@@ -880,7 +992,7 @@ export class GameRoom extends DurableObject<Env> {
         item: itemId,
         floor: floor.id,
         floorComplete: completedNow,
-        gameWon: floor.id === 5 && completedNow,
+        gameWon: floor.id === MAX_FLOOR && completedNow,
         bossHp,
       });
       this.broadcastRoom();
@@ -925,7 +1037,7 @@ export class GameRoom extends DurableObject<Env> {
         break;
       }
       case 'unlock': {
-        if (this.state.maxUnlocked >= 5) {
+        if (this.state.maxUnlocked >= MAX_FLOOR) {
           this.notify('info', 'Todas las plantas están ya desbloqueadas.');
           return;
         }
@@ -933,7 +1045,8 @@ export class GameRoom extends DurableObject<Env> {
         const floor = FLOORS[floorId];
         if (!floor) return;
         this.state.floors[floorId].complete = true;
-        this.state.maxUnlocked = Math.min(5, floorId + 1);
+        this.state.maxUnlocked = Math.min(MAX_FLOOR, floorId + 1);
+        this.ensureFloorAssignments(floorId + 1, [...this.onlineIds()]);
         this.emitEvent('floor', `El profesor ha desbloqueado la planta ${floorId + 1} y el sello «${floor.word}».`);
         await this.save();
         this.broadcastRoom();
@@ -1028,8 +1141,9 @@ export class GameRoom extends DurableObject<Env> {
       player.floor = 0;
       this.positions.set(player.id, { ...spawnFor(0), floor: 0, moving: false });
     }
+    this.ensureFloorAssignments(0, Object.keys(this.state.players));
     this.systemChat(
-      `La cumbre va a comenzar. Tenéis ${this.state.durationMin} minutos para restaurar las seis plantas y escapar.`,
+      `La cumbre va a comenzar. Tenéis ${this.state.durationMin} minutos para restaurar las cinco plantas y escapar. Cada persona tiene una tarea asignada; consultadla en el HUD.`,
     );
     this.emitEvent('info', 'La partida ha comenzado. Planta 1: El Vertedero Lineal.');
     await this.save();
@@ -1041,6 +1155,7 @@ export class GameRoom extends DurableObject<Env> {
   private resetProgress(clearOffline: boolean): void {
     const online = this.onlineIds();
     this.state.floors = blankFloors();
+    this.state.assignments = blankAssignments();
     this.state.stats = {};
     this.state.bossHp = BOSS_MAX;
     this.state.greenwash = 0;

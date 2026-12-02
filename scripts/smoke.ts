@@ -6,7 +6,7 @@
  *   BASE_URL=https://tu-dominio.example npx vite-node scripts/smoke.ts
  *
  * Crea una sala nueva, conecta alumnado y profesorado, recorre los flujos
- * principales (turnos, respuestas, desbloqueos, ascensor, final y reconexión)
+ * principales (tareas, respuestas, desbloqueos, ascensor, escaleras, final y reconexión)
  * y falla con código 1 si algo no cuadra. No sustituye a las pruebas unitarias,
  * pero detecta romper el protocolo WebSocket o el Durable Object.
  */
@@ -185,7 +185,10 @@ async function main(): Promise<void> {
   const { client: ada, welcome: adaWelcome } = await connect('student', 'Ada QA');
   const { client: beto } = await connect('student', 'Beto QA');
 
-  check(adaWelcome.game.floors.length === 6, 'El alumnado recibe las seis plantas');
+  check(
+    adaWelcome.game.floors.length === FLOORS.length,
+    `El alumnado recibe las ${FLOORS.length} plantas`,
+  );
   check(
     !JSON.stringify(adaWelcome.game).includes('"answer"') &&
       !JSON.stringify(adaWelcome.game).includes('"explain"'),
@@ -202,40 +205,58 @@ async function main(): Promise<void> {
   check(typeof started.endsAt === 'number' && started.endsAt > Date.now(), 'El cronómetro arranca');
 
   const first = FLOORS[0].stations[0].items[0];
-  const wrongChoice = FLOORS[0].stations[0].targets.find((target) => target.id !== first.answer)?.id;
-  if (wrongChoice) {
-    const wrong = await answer(ada, FLOORS[0].stations[0].id, first.id, wrongChoice);
-    check(!wrong.ok, 'Una respuesta incorrecta se rechaza y explica');
-  }
+  const adaId = adaWelcome.you.id as string;
+  const floor0Items = FLOORS[0].stations.flatMap((station) => station.items);
+  const floor0Assignments = started.assignments?.[0] ?? {};
+  check(
+    floor0Items.every((item) => ((floor0Assignments[item.id] as string[] | undefined) ?? []).length > 0),
+    'Cada reto de la primera planta tiene responsable',
+  );
+  const assignedPeople = new Set<string>(
+    Object.values(floor0Assignments).flatMap((owners) => owners as string[]),
+  );
+  check(assignedPeople.size === 2, 'Las dos personas conectadas reciben tareas');
 
-  const adaFloor0 = FLOORS[0];
-  let answered = 0;
-  outer: for (const stationDef of adaFloor0.stations) {
-    for (const item of stationDef.items) {
-      const result = await answer(ada, stationDef.id, item.id, item.answer);
-      if (!result.ok) {
-        check(result.message === 'Turno compartido', 'El turno compartido bloquea al superar el cupo');
-        break outer;
-      }
-      answered += 1;
-    }
+  const otherItem = floor0Items.find(
+    (item) => !((floor0Assignments[item.id] as string[] | undefined) ?? []).includes(adaId),
+  );
+  if (otherItem) {
+    const stationDef = FLOORS[0].stations.find((station) =>
+      station.items.some((item) => item.id === otherItem.id),
+    );
+    if (!stationDef) throw new Error('No se encontró el terminal de la tarea asignada');
+    const validChoice = (otherItem.options ?? stationDef.targets)[0]?.id ?? '';
+    const gated = await answer(ada, stationDef.id, otherItem.id, validChoice);
+    check(
+      gated.ok === false && gated.message === 'Tarea asignada',
+      'El terminal respeta la tarea asignada a otra persona',
+    );
   }
-  check(answered === 7, `Con 2 personas el cupo deja 7 retos por planta (fueron ${answered})`);
 
   teacher.send({ t: 'teacher', action: { kind: 'settings', participationGate: false } });
   await waitRoom(ada, (room) => room.settings.participationGate === false, 'ajustes actualizados');
-  check(true, 'El profesorado puede desactivar el turno compartido');
+  check(true, 'El profesorado puede permitir la ayuda entre tareas');
+
+  const wrongStation = FLOORS[0].stations[0];
+  const wrongItem = wrongStation.items[0];
+  const wrongChoice = (wrongItem.options ?? wrongStation.targets).find(
+    (target) => target.id !== wrongItem.answer,
+  )?.id;
+  if (wrongChoice) {
+    const wrong = await answer(ada, wrongStation.id, wrongItem.id, wrongChoice);
+    check(!wrong.ok && wrong.message !== 'Tarea asignada', 'Una respuesta incorrecta se rechaza y explica');
+  }
+
+  await solveFloor(ada, 0);
+  const floor0Room = await waitRoom(ada, (room) => room.maxUnlocked >= 1, 'planta 1 completada');
+  check(floor0Room.floors[0].complete, 'La planta 1 queda marcada como completa');
+  check(floor0Room.floors[0].contributors.length >= 1, 'Se registran las personas que aportan');
 
   const duplicate = await answer(ada, FLOORS[0].stations[0].id, first.id, first.answer);
   check(
     duplicate.ok === false && duplicate.message === 'Ese reto ya está resuelto.',
     'Un reto resuelto no se puede volver a enviar',
   );
-
-  await solveFloor(ada, 0, answered);
-  const floor0Room = await waitRoom(ada, (room) => room.maxUnlocked >= 1, 'planta 1 completada');
-  check(floor0Room.floors[0].complete, 'La planta 1 queda marcada como completa');
-  check(floor0Room.floors[0].contributors.length >= 1, 'Se registran las personas que aportan');
 
   const event = ada.find(
     (message) => message.t === 'event' && message.kind === 'floor' && message.word === 'NADA',
@@ -259,24 +280,43 @@ async function main(): Promise<void> {
   await waitRoom(ada, (room) => room.maxUnlocked >= 2, 'planta 2 completada');
   check(true, 'La planta 2 se completa y desbloquea la 3');
 
-  for (let index = 0; index < 3; index += 1) {
+  for (let index = 0; index < 2; index += 1) {
     teacher.send({ t: 'teacher', action: { kind: 'unlock' } });
     await waitRoom(
       ada,
-      (room) => room.maxUnlocked >= Math.min(5, 3 + index),
+      (room) => room.maxUnlocked >= 3 + index,
       `desbloqueo manual ${index + 1}`,
     );
   }
-  const unlocked = await waitRoom(ada, (room) => room.maxUnlocked === 5, 'azotea desbloqueada');
-  check(unlocked.maxUnlocked === 5, 'El profesorado puede desbloquear plantas manualmente');
+  const unlocked = await waitRoom(
+    ada,
+    (room) => room.maxUnlocked === FLOORS.length - 1,
+    'azotea desbloqueada',
+  );
+  check(
+    unlocked.maxUnlocked === FLOORS.length - 1,
+    'El profesorado puede desbloquear plantas manualmente',
+  );
 
-  ada.send({ t: 'floor', floor: 5 });
+  ada.send({ t: 'floor', floor: 4 });
   await ada.waitFor(
-    (message) => message.t === 'toast' && message.text.includes('Has subido a la planta 6'),
+    (message) => message.t === 'toast' && message.text.includes('Has subido a la planta 5'),
     'ascensor a la azotea',
   );
 
-  await solveFloor(ada, 5);
+  ada.send({ t: 'floor', floor: 3 });
+  await ada.waitFor(
+    (message) => message.t === 'toast' && message.text.includes('Has bajado a la planta 4'),
+    'escaleras a la planta 4',
+  );
+  ada.send({ t: 'floor', floor: 4 });
+  await ada.waitFor(
+    (message) => message.t === 'toast' && message.text.includes('Has subido a la planta 5'),
+    'escaleras a la azotea',
+  );
+  check(true, 'Las escaleras permiten bajar y volver a subir una planta adyacente');
+
+  await solveFloor(ada, 4);
   const endRoom = await waitRoom(ada, (room) => room.phase === 'ended', 'partida terminada');
   check(endRoom.phase === 'ended', 'Resolver la azotea cierra la partida');
   check(endRoom.bossHp === 0, 'El jefe final queda a cero');
@@ -296,9 +336,13 @@ async function main(): Promise<void> {
   const { client: adaAgain, welcome: reWelcome } = await connect('student', 'Ada QA', {
     pid: adaWelcome.you.id,
   });
-  check(reWelcome.you.floor === 5, 'Al reconectar se conserva la planta');
+  check(reWelcome.you.floor === 4, 'Al reconectar se conserva la planta');
   check(reWelcome.room.phase === 'ended', 'Al reconectar se conserva el final de partida');
   check(reWelcome.you.score > 0, 'Al reconectar se conserva la puntuación');
+  check(
+    Object.keys(reWelcome.room.assignments?.[0] ?? {}).length === floor0Items.length,
+    'Al reconectar se conserva el reparto de tareas',
+  );
   check(
     reWelcome.chat.some((message: Json) => message.text.includes('NADA SE TIRA, TODO SE TRANSFORMA')),
     'El chat guarda el mensaje final para el debate',

@@ -1,6 +1,6 @@
 export type Phase = 'lobby' | 'playing' | 'ended';
 export type StationKind = 'sort' | 'quiz';
-export type FloorTheme = 'dump' | 'factory' | 'office' | 'lab' | 'control' | 'roof';
+export type FloorTheme = 'dump' | 'factory' | 'office' | 'lab' | 'roof';
 
 export interface TargetDef {
   id: string;
@@ -94,6 +94,9 @@ export interface FloorProgressView {
   contributors: string[];
 }
 
+/** itemId -> ids de las personas responsables de resolverlo. */
+export type FloorAssignments = Record<string, string[]>;
+
 export interface RoomSettings {
   participationGate: boolean;
   showScores: boolean;
@@ -115,6 +118,7 @@ export interface PublicRoom {
   totalScore: number;
   online: number;
   floors: Record<number, FloorProgressView>;
+  assignments: Record<number, FloorAssignments>;
   settings: RoomSettings;
   event: RoomEvent | null;
   serverTime: number;

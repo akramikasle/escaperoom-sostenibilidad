@@ -3,7 +3,7 @@ import { useRoom } from '../store';
 import { useUI } from '../game/ui';
 import { paddedFloor } from '../lib/format';
 
-type Tab = 'floor' | 'seals' | 'controls';
+type Tab = 'floor' | 'tasks' | 'seals' | 'controls';
 
 export function DossierDrawer() {
   const open = useUI((state) => state.dossierOpen);
@@ -11,6 +11,7 @@ export function DossierDrawer() {
   const game = useRoom((state) => state.game);
   const room = useRoom((state) => state.room);
   const you = useRoom((state) => state.you);
+  const players = useRoom((state) => state.players);
   const sendHint = useRoom((state) => state.sendHint);
   const disconnect = useRoom((state) => state.disconnect);
   const [tab, setTab] = useState<Tab>('floor');
@@ -54,6 +55,22 @@ export function DossierDrawer() {
         )
       : [];
 
+  const assignments = room.assignments[floor.id] ?? {};
+  const ownerName = (ownerId: string): string =>
+    ownerId === you.id ? 'Tú' : players.find((player) => player.id === ownerId)?.name ?? 'Compañero/a';
+  const taskRows = floor.stations.flatMap((station) =>
+    station.items.map((item) => ({
+      id: item.id,
+      label: item.label,
+      station: station.title,
+      solved: progress?.solved[station.id]?.includes(item.id) ?? false,
+      owners: assignments[item.id] ?? [],
+    })),
+  );
+  const myTasks = taskRows.filter((task) => task.owners.includes(you.id));
+  const myPending = myTasks.filter((task) => !task.solved);
+  const hasAssignments = taskRows.some((task) => task.owners.length > 0);
+
   return (
     <div className="drawer-scrim" onMouseDown={(event) => event.target === event.currentTarget && setOpen(false)}>
       <aside
@@ -77,6 +94,9 @@ export function DossierDrawer() {
         <div className="drawer-tabs" role="tablist">
           <button role="tab" aria-selected={tab === 'floor'} className={tab === 'floor' ? 'is-active' : ''} onClick={() => setTab('floor')}>
             Esta planta
+          </button>
+          <button role="tab" aria-selected={tab === 'tasks'} className={tab === 'tasks' ? 'is-active' : ''} onClick={() => setTab('tasks')}>
+            Tareas
           </button>
           <button role="tab" aria-selected={tab === 'seals'} className={tab === 'seals' ? 'is-active' : ''} onClick={() => setTab('seals')}>
             Sellos
@@ -150,10 +170,79 @@ export function DossierDrawer() {
             </>
           )}
 
+          {tab === 'tasks' && (
+            <>
+              <section className="dossier-section">
+                <h3>Tus tareas en esta planta</h3>
+                {!hasAssignments ? (
+                  <p className="muted">
+                    Las tareas se reparten automáticamente cuando el profesor inicia la cumbre. Cada
+                    reto tendrá al menos una persona responsable.
+                  </p>
+                ) : myTasks.length === 0 ? (
+                  <p className="muted">
+                    No tienes retos asignados en esta planta. Puedes ayudar al grupo con las tareas
+                    compartidas o subir a otra planta.
+                  </p>
+                ) : (
+                  <>
+                    <div className="task-summary">
+                      <strong>{myPending.length}</strong>
+                      <span>
+                        {myPending.length === 1 ? 'tarea pendiente' : 'tareas pendientes'} de{' '}
+                        {myTasks.length} asignadas
+                      </span>
+                    </div>
+                    <div className="task-list">
+                      {myTasks.map((task) => (
+                        <article key={task.id} className={`task-row ${task.solved ? 'is-done' : ''}`}>
+                          <span className="task-check">{task.solved ? '✓' : '•'}</span>
+                          <div>
+                            <strong>{task.label}</strong>
+                            <em>{task.station}</em>
+                          </div>
+                          <span className="task-owner">
+                            {task.owners.length > 1 ? 'Compartida' : 'Tuya'}
+                          </span>
+                        </article>
+                      ))}
+                    </div>
+                  </>
+                )}
+              </section>
+
+              <section className="dossier-section">
+                <h3>Reparto del grupo</h3>
+                <p className="muted">
+                  Cada reto pendiente tiene responsable. Si sois más personas que retos, varias
+                  compartiréis la misma tarea; quien la resuelva podrá abrirla para el resto.
+                </p>
+                <div className="task-list">
+                  {taskRows.map((task) => (
+                    <article key={task.id} className={`task-row ${task.solved ? 'is-done' : ''}`}>
+                      <span className="task-check">{task.solved ? '✓' : '•'}</span>
+                      <div>
+                        <strong>{task.label}</strong>
+                        <em>{task.station}</em>
+                      </div>
+                      <span className="task-owner">
+                        {task.solved
+                          ? 'Resuelta'
+                          : task.owners.length > 0
+                            ? task.owners.map(ownerName).join(', ')
+                            : 'Sin asignar'}
+                      </span>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            </>
+          )}
+
           {tab === 'seals' && (
             <>
               <section className="dossier-section">
-                <h3>Los seis sellos</h3>
+                <h3>Los cinco sellos</h3>
                 <div className="seal-grid">
                   {game.floors.map((item) => {
                     const done = room.floors[item.id]?.complete;
@@ -183,8 +272,8 @@ export function DossierDrawer() {
                   })}
                 </div>
                 <p className="muted">
-                  Cada planta completada entrega una palabra. Las seis forman la frase que abre la
-                  azotea.
+                  Cada planta completada entrega una palabra. Juntas forman la frase que abre la
+                  azotea: «Nada se tira, todo se transforma».
                 </p>
               </section>
             </>
@@ -197,9 +286,10 @@ export function DossierDrawer() {
                 <div className="control-list">
                   <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Moverse por la planta</span></div>
                   <div><kbd>Ratón</kbd><span>Mirar alrededor (haz clic para capturar el cursor)</span></div>
-                  <div><kbd>E</kbd><span>Abrir terminales, ascensor o archivo</span></div>
+                  <div><kbd>E</kbd><span>Abrir terminales, ascensor, escaleras o archivo</span></div>
                   <div><kbd>T</kbd><span>Escribir en el chat de la clase</span></div>
                   <div><kbd>H</kbd><span>Abrir esta ayuda en cualquier momento</span></div>
+                  <div><kbd>M</kbd><span>Abrir este expediente</span></div>
                   <div><kbd>Shift</kbd><span>Correr</span></div>
                   <div><kbd>Esc</kbd><span>Cerrar ventanas o liberar el ratón</span></div>
                   <div><kbd>1–6</kbd><span>Elegir una opción dentro de un terminal</span></div>
@@ -210,9 +300,10 @@ export function DossierDrawer() {
                 <ul className="rules-list">
                   <li>Nadie queda eliminado. Un fallo explica el concepto y devuelve el reto.</li>
                   <li>La planta se completa cuando todos sus retos están resueltos.</li>
-                  <li>El ascensor se enciende al completar la planta y todo el grupo puede usarlo.</li>
+                  <li>Cada persona recibe tareas asignadas; si sois muchas, se comparten.</li>
+                  <li>El ascensor y las escaleras se encienden al completar la planta.</li>
                   <li>Los terminales validan las respuestas en el servidor: no se pueden ver antes.</li>
-                  <li>Hablad y repartíos las preguntas. La participación cuenta para el grupo.</li>
+                  <li>Hablad y repartíos los retos. La participación cuenta para el grupo.</li>
                 </ul>
               </section>
               <section className="dossier-section">

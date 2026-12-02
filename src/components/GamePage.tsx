@@ -10,6 +10,7 @@ import { HelpModal } from './HelpModal';
 import { Hud } from './Hud';
 import { InteractPrompt } from './InteractPrompt';
 import { LobbyCard } from './LobbyCard';
+import { StairsModal } from './StairsModal';
 import { StationModal } from './StationModal';
 import { Toasts } from './Toasts';
 
@@ -18,9 +19,10 @@ function PointerHint() {
   const pointerLocked = useUI((state) => state.pointerLocked);
   const stationOpen = useRoom((state) => state.stationOpen);
   const elevatorOpen = useUI((state) => state.elevatorOpen);
+  const stairsOpen = useUI((state) => state.stairsOpen);
   const dossierOpen = useUI((state) => state.dossierOpen);
   const helpOpen = useUI((state) => state.helpOpen);
-  const modalOpen = Boolean(stationOpen || elevatorOpen || dossierOpen || helpOpen);
+  const modalOpen = Boolean(stationOpen || elevatorOpen || stairsOpen || dossierOpen || helpOpen);
 
   if (modalOpen) return null;
   if (!interacted) {
@@ -84,7 +86,7 @@ export function GamePage() {
     return (
       <div className="loading-screen">
         <div className="loading-tower" aria-hidden="true">
-          {Array.from({ length: 6 }).map((_, index) => (
+          {Array.from({ length: 5 }).map((_, index) => (
             <span key={index} style={{ animationDelay: `${index * 120}ms` }} />
           ))}
         </div>
@@ -106,6 +108,7 @@ export function GamePage() {
       <InteractPrompt />
       <StationModal />
       <ElevatorModal />
+      <StairsModal />
       <DossierDrawer />
       <HelpModal />
       <EndOverlay />

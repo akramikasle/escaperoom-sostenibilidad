@@ -4,7 +4,7 @@ import { Vector3, type Group } from 'three';
 import { clampToRoom } from '../../shared/world';
 import { useRoom } from '../store';
 import { Avatar } from './Avatar';
-import { ARCHIVE, ELEVATOR, FLOOR_PLACEMENTS } from './layout';
+import { ARCHIVE, ELEVATOR, FLOOR_PLACEMENTS, STAIRS } from './layout';
 import { local, resetLocal, resolveObstacles } from './local';
 import { useUI } from './ui';
 
@@ -116,13 +116,15 @@ export function LocalPlayer() {
     const interact = () => {
       const ui = useUI.getState();
       const room = useRoom.getState();
-      if (room.stationOpen || ui.elevatorOpen || ui.dossierOpen || ui.helpOpen || ui.mapOpen) return;
+      if (room.stationOpen || ui.elevatorOpen || ui.stairsOpen || ui.dossierOpen || ui.helpOpen || ui.mapOpen) return;
       const nearby = ui.nearby;
       if (!nearby) return;
       if (nearby.kind === 'station') {
         room.openStation(nearby.id);
       } else if (nearby.kind === 'elevator') {
         ui.setElevatorOpen(true);
+      } else if (nearby.kind === 'stairs') {
+        ui.setStairsOpen(true);
       } else {
         ui.setDossierOpen(true);
       }
@@ -175,7 +177,7 @@ export function LocalPlayer() {
     const ui = useUI.getState();
     const room = useRoom.getState();
     const overlayOpen = Boolean(
-      room.stationOpen || ui.elevatorOpen || ui.dossierOpen || ui.helpOpen || ui.mapOpen || ui.introOpen,
+      room.stationOpen || ui.elevatorOpen || ui.stairsOpen || ui.dossierOpen || ui.helpOpen || ui.mapOpen || ui.introOpen,
     );
     const canMove = !overlayOpen && !isTyping();
 
@@ -228,8 +230,8 @@ export function LocalPlayer() {
       3.85,
       local.z + Math.cos(local.camYaw) * 6.05,
     );
-    desired.x = Math.max(-15.2, Math.min(15.2, desired.x));
-    desired.z = Math.max(-10.2, Math.min(10.2, desired.z));
+    desired.x = Math.max(-17.4, Math.min(17.4, desired.x));
+    desired.z = Math.max(-11.4, Math.min(11.4, desired.z));
     const ease = 1 - Math.exp(-8 * delta);
     camera.position.lerp(desired, ease);
     camera.lookAt(local.x, 1.35, local.z);
@@ -263,7 +265,7 @@ export function LocalPlayer() {
       }
     }
 
-    let nearest: { kind: 'station' | 'elevator' | 'archive'; id: string } | null = null;
+    let nearest: { kind: 'station' | 'elevator' | 'stairs' | 'archive'; id: string } | null = null;
     let best = 3.3;
     for (const spot of FLOOR_PLACEMENTS[local.floor]?.stations ?? []) {
       const distance = Math.hypot(local.x - spot.x, local.z - spot.z);
@@ -276,6 +278,11 @@ export function LocalPlayer() {
     if (elevatorDistance < ELEVATOR.radius && elevatorDistance < best) {
       best = elevatorDistance;
       nearest = { kind: 'elevator', id: 'elevator' };
+    }
+    const stairsDistance = Math.hypot(local.x - STAIRS.interactX, local.z - STAIRS.interactZ);
+    if (stairsDistance < STAIRS.radius && stairsDistance < best) {
+      best = stairsDistance;
+      nearest = { kind: 'stairs', id: 'stairs' };
     }
     const archiveDistance = Math.hypot(local.x - ARCHIVE.x, local.z - ARCHIVE.z);
     if (archiveDistance < ARCHIVE.radius && archiveDistance < best) {

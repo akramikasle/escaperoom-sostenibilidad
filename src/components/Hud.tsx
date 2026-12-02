@@ -33,6 +33,16 @@ export function Hud() {
     (sum, items) => sum + items.length,
     0,
   );
+  const assignments = room.assignments[floor] ?? {};
+  const solvedItems = new Set(Object.values(progress?.solved ?? {}).flat());
+  const myTasks = floorData.stations.flatMap((station) =>
+    station.items
+      .filter((item) => (assignments[item.id] ?? []).includes(you.id))
+      .map((item) => ({ ...item, station: station.title })),
+  );
+  const pendingTasks = myTasks.filter((item) => !solvedItems.has(item.id));
+  const myTask = pendingTasks[0] ?? null;
+
   const serverNow = now + offset.current;
   const remaining =
     room.phase === 'playing' && room.endsAt ? (room.endsAt - serverNow) / 1000 : null;
@@ -144,7 +154,28 @@ export function Hud() {
           <span>{percent(solvedCount, floorData.total)}% resuelto</span>
           <span>{progress?.contributors.length ?? 0} personas han aportado</span>
         </div>
-        {floor === 5 && (
+        <div className={`assignment-card ${myTask ? 'has-task' : 'is-clear'}`}>
+          <div className="assignment-head">
+            <span>Tu tarea asignada</span>
+            {pendingTasks.length > 1 && <em>+{pendingTasks.length - 1} pendientes</em>}
+          </div>
+          {myTask ? (
+            <>
+              <strong>{myTask.label}</strong>
+              <span className="assignment-station">{myTask.station}</span>
+              {(assignments[myTask.id]?.length ?? 0) > 1 && (
+                <span className="assignment-shared">Tarea compartida: podéis resolverla entre varias personas.</span>
+              )}
+            </>
+          ) : room.phase === 'lobby' ? (
+            <strong>Las tareas se reparten al iniciar la cumbre.</strong>
+          ) : myTasks.length > 0 ? (
+            <strong>Has completado tus tareas. Ayuda al grupo con las demás.</strong>
+          ) : (
+            <strong>No tienes tareas en esta planta. Puedes ayudar al grupo.</strong>
+          )}
+        </div>
+        {floor === 4 && (
           <div className="boss-block">
             <div className="boss-line">
               <span>El Gran Lavado Verde</span>

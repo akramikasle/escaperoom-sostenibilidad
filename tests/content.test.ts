@@ -4,13 +4,37 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { FINAL_PHRASE, FLOORS, totalItems } from '../shared/content';
 import { PUBLIC_GAME } from '../shared/public';
+import { FLOOR_MAPS, MAP_THEME_NAMES } from '../src/game/maps';
 
 describe('contenido didáctico', () => {
-  it('tiene seis plantas ordenadas con sus seis sellos', () => {
-    expect(FLOORS).toHaveLength(6);
-    expect(FLOORS.map((floor) => floor.id)).toEqual([0, 1, 2, 3, 4, 5]);
-    expect(FLOORS.map((floor) => floor.word)).toEqual(FINAL_PHRASE);
-    expect(new Set(FLOORS.map((floor) => floor.name)).size).toBe(6);
+  it('tiene cinco plantas ordenadas y la frase final completa', () => {
+    expect(FLOORS).toHaveLength(5);
+    expect(FLOORS.map((floor) => floor.id)).toEqual([0, 1, 2, 3, 4]);
+    expect(FLOORS.map((floor) => floor.word)).toEqual([
+      'NADA',
+      'SE',
+      'TIRA',
+      'TODO',
+      'SE TRANSFORMA',
+    ]);
+    expect(FLOORS.flatMap((floor) => floor.word.split(' '))).toEqual(FINAL_PHRASE);
+    expect(new Set(FLOORS.map((floor) => floor.name)).size).toBe(5);
+    expect(FLOORS[4].stations.some((station) => station.id === 'f4-boss')).toBe(true);
+  });
+
+  it('asigna un mapa 3D distinto a cada planta y lo alinea con el contenido', () => {
+    expect(FLOOR_MAPS).toHaveLength(FLOORS.length);
+    expect(MAP_THEME_NAMES).toHaveLength(FLOORS.length);
+    for (const [index, map] of FLOOR_MAPS.entries()) {
+      const floor = FLOORS[index];
+      expect(map.id).toBe(floor.id);
+      expect(map.zones.length).toBeGreaterThan(0);
+      expect(map.walls.length).toBeGreaterThan(0);
+      expect(map.props.length).toBeGreaterThan(0);
+      expect(map.stations.map((station) => station.stationId).sort()).toEqual(
+        floor.stations.map((station) => station.id).sort(),
+      );
+    }
   });
 
   it('usa identificadores únicos para plantas, estaciones, retos y opciones', () => {
@@ -96,7 +120,7 @@ describe('proyección pública', () => {
   });
 
   it('mantiene toda la información visible que necesita el cliente', () => {
-    expect(PUBLIC_GAME.floors).toHaveLength(6);
+    expect(PUBLIC_GAME.floors).toHaveLength(5);
     expect(PUBLIC_GAME.phrase).toEqual(FINAL_PHRASE);
     for (const floor of PUBLIC_GAME.floors) {
       expect(floor.intro.length).toBeGreaterThan(0);

@@ -40,8 +40,8 @@ export function HelpModal() {
             <h3>Objetivo</h3>
             <p>
               Estáis encerrados en la sede de Linear Corp durante la presentación de su informe de
-              sostenibilidad. Para salir tenéis que restaurar las seis plantas de la torre y conseguir
-              seis sellos. Las seis palabras forman la frase que abre la azotea.
+              sostenibilidad. Para salir tenéis que restaurar las cinco plantas de la torre y conseguir
+              los cinco sellos. Sus palabras forman la frase que abre la azotea.
             </p>
             <p className="help-note">
               No hay vidas ni eliminaciones. Si una respuesta falla, aparece la explicación y el reto
@@ -54,7 +54,7 @@ export function HelpModal() {
             <div className="control-list">
               <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Moverse</span></div>
               <div><kbd>Ratón</kbd><span>Mirar · clic para capturar</span></div>
-              <div><kbd>E</kbd><span>Interactuar</span></div>
+              <div><kbd>E</kbd><span>Interactuar (terminal, ascensor, escaleras, archivo)</span></div>
               <div><kbd>T</kbd><span>Chat</span></div>
               <div><kbd>H</kbd><span>Ayuda</span></div>
               <div><kbd>M</kbd><span>Expediente</span></div>
@@ -66,9 +66,9 @@ export function HelpModal() {
           <section>
             <h3>Cooperación</h3>
             <ul className="rules-list">
-              <li>Cada persona puede aportar un número limitado de respuestas por planta.</li>
+              <li>Cada persona recibe tareas asignadas en cada planta; si sois muchas, se comparten.</li>
               <li>La planta solo se completa cuando todos sus retos están resueltos.</li>
-              <li>El ascensor se abre para toda la clase al completar la planta.</li>
+              <li>El ascensor permite elegir cualquier planta desbloqueada; las escaleras solo la inmediata.</li>
               <li>Usad el chat para repartir terminales y explicar lo que habéis aprendido.</li>
               <li>Las pistas restan puntos, pero nunca bloquean el avance.</li>
             </ul>

@@ -4,8 +4,7 @@ import { savedAvatar, savedName, useRoom } from '../store';
 const AVATARS = ['🧑‍🔬', '🧑‍💼', '🧑‍🔧', '🧑‍🎨', '🧑‍🚀', '🧑‍🌾'];
 
 const TOWER = [
-  { name: 'Azotea del Consejo', tag: 'Jefe final' },
-  { name: 'Torre de los Planes', tag: 'Estrategia' },
+  { name: 'Azotea del Consejo', tag: 'Consejo y jefe final' },
   { name: 'Laboratorio ASG', tag: 'ASG y greenwashing' },
   { name: 'Oficinas RSC', tag: 'Grupos de interés' },
   { name: 'Fábrica Circular', tag: 'Ecodiseño' },
@@ -92,13 +91,13 @@ export function Landing() {
             </h1>
             <p className="lead">
               Linear Corp os ha invitado a la presentación de su informe de sostenibilidad. Las
-              puertas se han cerrado. Seis plantas, una frase y <strong>60 minutos</strong> para
+              puertas se han cerrado. Cinco plantas, una frase y <strong>60 minutos</strong> para
               descubrir quién está lavando la imagen de la empresa.
             </p>
 
             <div className="hero-facts">
               <div>
-                <strong>6</strong>
+                <strong>5</strong>
                 <span>plantas temáticas</span>
               </div>
               <div>
@@ -128,7 +127,7 @@ export function Landing() {
               <div className="tower">
                 {TOWER.map((level, index) => (
                   <div className={`tower-level level-${index}`} key={level.name}>
-                    <span className="tower-number">{String(6 - index).padStart(2, '0')}</span>
+                    <span className="tower-number">{String(5 - index).padStart(2, '0')}</span>
                     <div className="tower-windows">
                       {windows.map((_, windowIndex) => (
                         <span
@@ -149,7 +148,7 @@ export function Landing() {
                 <span />
               </div>
               <div className="float-badge badge-seals">
-                <strong>6</strong>
+                <strong>5</strong>
                 <span>sellos por descubrir</span>
               </div>
               <div className="float-badge badge-time">
@@ -264,16 +263,17 @@ export function Landing() {
               <span className="step-number">02</span>
               <h3>Resolved en equipo</h3>
               <p>
-                Cada persona puede aportar un número limitado de respuestas por planta. Hablad,
-                repartíos los terminales y dejad que otras personas participen.
+                Cada persona recibe tareas asignadas en cada planta. Hablad, repartíos los
+                terminales y compartid las tareas cuando seáis más personas que retos.
               </p>
             </article>
             <article>
               <span className="step-number">03</span>
-              <h3>Subid por el ascensor</h3>
+              <h3>Subid por el ascensor o las escaleras</h3>
               <p>
-                Al completar una planta se enciende el ascensor y se gana un sello con una palabra.
-                Las seis palabras abren la azotea y la salida.
+                Al completar una planta se encienden el ascensor y las escaleras, y se gana un sello
+                con una palabra. El ascensor elige cualquier planta desbloqueada; las escaleras, solo
+                la de al lado. Las palabras de los sellos abren la azotea y la salida.
               </p>
             </article>
             <article>

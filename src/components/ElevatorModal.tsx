@@ -116,13 +116,16 @@ export function ElevatorModal() {
               })}
             </div>
             <p className="muted">
-              Cada planta completada entrega una palabra. Cuando estén las seis, la azotea abrirá la
-              salida.
+              Cada planta completada entrega una palabra. Cuando la torre esté completa, la azotea
+              abrirá la salida.
             </p>
             <div className="elevator-status">
               <div>
                 <span>Plantas completadas</span>
-                <strong>{game.floors.filter((floor) => room.floors[floor.id]?.complete).length}/6</strong>
+                <strong>
+                  {game.floors.filter((floor) => room.floors[floor.id]?.complete).length}/
+                  {game.floors.length}
+                </strong>
               </div>
               <div>
                 <span>Personas en línea</span>

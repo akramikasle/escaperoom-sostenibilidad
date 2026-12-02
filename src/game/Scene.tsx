@@ -7,7 +7,7 @@ import { FloorWorld } from './FloorWorld';
 export function Scene() {
   const floor = useRoom((state) => state.you?.floor ?? 0);
   const placement = FLOOR_PLACEMENTS[floor] ?? FLOOR_PLACEMENTS[0];
-  const roof = floor === 5;
+  const roof = placement.map.roof;
 
   return (
     <>

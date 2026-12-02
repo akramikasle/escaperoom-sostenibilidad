@@ -1,6 +1,6 @@
 # Plan: «La Torre del Lavado Verde»
 
-He revisado los tres PDFs y los dos HTML. La idea es no rehacer otro cuestionario, sino convertir todo el temario en un **escape room 3D cooperativo**: una sola torre, seis plantas, toda la clase dentro de la misma partida y un objetivo común.
+He revisado los tres PDFs y los dos HTML. La idea es no rehacer otro cuestionario, sino convertir todo el temario en un **escape room 3D cooperativo**: una sola torre, cinco plantas con mapas 3D distintos, toda la clase dentro de la misma partida y un objetivo común.
 
 No borraré los HTML actuales: quedarán como material de referencia.
 
@@ -9,11 +9,11 @@ No borraré los HTML actuales: quedarán como material de referencia.
 ## 1. Concepto y narrativa
 
 **Título:** La Torre del Lavado Verde  
-**Subtítulo:** Escape room 3D · 6 plantas · 45–60 minutos
+**Subtítulo:** Escape room 3D · 5 plantas · 45–60 minutos
 
-La clase está en la sede de **Linear Corp**, invitada a la presentación de su informe de sostenibilidad. De repente se cierran las puertas y aparece **El Gran Lavado Verde**, el director de comunicación, que ha manipulado el informe. Para salir antes de la cumbre, el alumnado tiene que restaurar las seis plantas de la torre y reunir seis sellos.
+La clase está en la sede de **Linear Corp**, invitada a la presentación de su informe de sostenibilidad. De repente se cierran las puertas y aparece **El Gran Lavado Verde**, el director de comunicación, que ha manipulado el informe. Para salir antes de la cumbre, el alumnado tiene que restaurar las cinco plantas de la torre y reunir cinco sellos.
 
-Cada planta superada entrega una palabra. Al final, las seis palabras forman la frase que abre la azotea:
+Cada planta superada entrega una palabra. Al final, las palabras de los cinco sellos forman la frase que abre la azotea:
 
 > **NADA SE TIRA, TODO SE TRANSFORMA**
 
@@ -21,9 +21,9 @@ Es la misma idea de final del escape room actual, pero integrada en la torre y e
 
 ---
 
-## 2. Las seis plantas
+## 2. Las cinco plantas
 
-Cada planta dura unos **6–7 minutos** y combina una mecánica 3D con preguntas y explicaciones sacadas de los PDFs.
+Cada planta dura unos **7–9 minutos**, tiene un plano 3D propio y combina una mecánica con preguntas y explicaciones sacadas de los PDFs.
 
 | Planta | Tema | Mecánica principal | Sello |
 |---|---|---|---|
@@ -31,8 +31,7 @@ Cada planta dura unos **6–7 minutos** y combina una mecánica 3D con preguntas
 | **2. La Fábrica Circular** | Economía circular, ACV, ecodiseño, C2C | Anillo de seis etapas que hay que girar y alinear | SE |
 | **3. Las Oficinas RSC** | RSC, stakeholders, ISR, taxonomía | Mapa de grupos de interés + mesa de inversión ISR | TIRA |
 | **4. El Laboratorio ASG** | Criterios ambientales, sociales y de gobernanza; greenwashing | Tres escáneres A/S/G + muro de anuncios engañosos | TODO |
-| **5. La Torre de los Planes** | Plan de sostenibilidad, materialidad, KPIs, CSRD, MSCI, bonos | Construir el plan en cinco losas + conectar objetivos con indicadores | SE |
-| **6. La Azotea del Consejo** | Integración, liderazgo, digitalización, marketing, repaso final | Jefe final «El Gran Lavado Verde» por fases | TRANSFORMA |
+| **5. La Azotea del Consejo** | Plan de sostenibilidad, materialidad, KPIs, CSRD, MSCI, bonos, liderazgo y repaso final | Reconstruir el plan en cinco losas + duelo final contra «El Gran Lavado Verde» | SE TRANSFORMA |
 
 ### Planta 1 · El Vertedero Lineal
 - Cinta con objetos y prácticas: móvil nuevo cada dos años, botella de un solo uso, mueble pegado, reparación de lavadora, segunda mano, módulo reemplazable, devolución del móvil viejo, reciclaje de baterías…
@@ -59,21 +58,15 @@ Cada planta dura unos **6–7 minutos** y combina una mecánica 3D con preguntas
 - Se trabajan también los ODS y la diferencia entre sostenibilidad real y postureo.
 - Sello **TODO**.
 
-### Planta 5 · La Torre de los Planes
-- Cinco losas holográficas que hay que ordenar: análisis de materialidad → objetivos → plan de acción → indicadores → seguimiento periódico.
-- Conectar objetivos con KPIs: eficiencia energética, seguridad laboral, plásticos de un solo uso, consumo de agua, huella de carbono, satisfacción de la plantilla, quejas de clientes…
-- Dial MSCI: CCC/B = alto riesgo; BB/BBB/A = riesgo medio; AA/AAA = liderazgo.
-- Preguntas sobre CSRD/EINF, GRI, bonos verdes, azules y naranjas, IA, IoT y Big Data.
-- Sello **SE**.
-
-### Planta 6 · La Azotea del Consejo
-- El Gran Lavado Verde ataca en tres fases:
-  1. **Marketing engañoso:** claims y campañas reales (Patagonia, WWF, Mastercard, Marks & Spencer, IKEA).
-  2. **El plan vacío:** ordenar el plan y elegir indicadores.
+### Planta 5 · La Azotea del Consejo
+- La azotea concentra el plan de sostenibilidad y el duelo final. El Gran Lavado Verde ataca en tres fases:
+  1. **El plan vacío:** ordenar las cinco losas holográficas (análisis de materialidad → objetivos → plan de acción → indicadores → seguimiento periódico) y calibrar el panel de KPIs.
+  2. **Marketing engañoso:** claims y campañas reales (Patagonia, WWF, Mastercard, Marks & Spencer, IKEA).
   3. **Consejo final:** preguntas mezcladas de las cinco plantas.
+- Se trabajan también el dial MSCI (CCC/B = alto riesgo; BB/BBB/A = riesgo medio; AA/AAA = liderazgo) y las preguntas sobre CSRD/EINF, GRI, bonos verdes, azules y naranjas, IA, IoT y Big Data.
 - Cada respuesta correcta lanza un «rayo de transparencia» y baja la vida del jefe. Los fallos suben el medidor de greenwashing, pero **no eliminan a nadie**.
-- Al vencerlo se revelan las seis palabras y se abre la puerta con la frase final.
-- Sello **TRANSFORMA**.
+- Al vencerlo se revelan las palabras de los cinco sellos y se abre la puerta con la frase final.
+- Sello **SE TRANSFORMA** (dos palabras que completan la frase de seis).
 
 ---
 
@@ -83,10 +76,10 @@ Cada planta dura unos **6–7 minutos** y combina una mecánica 3D con preguntas
 2. **Inicio:** el profesor arranca la partida desde su panel. Todos aparecen en la planta 1.
 3. **Movimiento:** WASD + ratón, cámara en tercera persona, tecla **E** o clic para interactuar.
 4. **Estaciones:** al acercarse a una estación aparece el reto en una ventana clara y accesible. El mundo 3D sigue detrás.
-5. **Progreso compartido:** cada planta tiene 12–15 acciones necesarias. La puerta se abre cuando están todas resueltas y han participado al menos **3 personas distintas**. Así nadie puede hacer toda la torre solo.
+5. **Progreso compartido:** cada planta tiene entre 12 y 20 retos. El servidor reparte tareas entre todas las personas conectadas; si hay más gente que retos, varias comparten la misma tarea. La puerta se abre cuando están todas resueltas.
 6. **Errores:** nunca bloquean. Se muestra la explicación, se pierden puntos y el concepto queda marcado para el resumen del profesor.
 7. **Pistas:** cada planta tiene un terminal de pistas. Restan puntos, pero siempre están disponibles.
-8. **Ascensor:** al completar una planta se enciende el ascensor y todo el grupo puede subir. Si alguien se queda atrás, puede subir después.
+8. **Ascensor y escaleras:** al completar una planta se encienden ambos. El ascensor permite elegir cualquier planta desbloqueada; las escaleras solo permiten subir o bajar a la planta adyacente. Si alguien se queda atrás, puede subir después.
 9. **Final:** frase común, pantalla de resultados, resumen individual y informe para el profesor.
 
 **Puntuación:** puntos por acierto a la primera, racha y bonus de planta. Sin vidas, sin eliminaciones y sin ranking público por defecto. El marcador de clase es el protagonista; el profesor sí puede ver el detalle individual.
@@ -162,10 +155,10 @@ shared/
 | **2. Multijugador** | Salas, código, presencia, avatares, chat y arranque desde el panel | Dos navegadores se ven y reconectan sin perder estado |
 | **3. Planta 1 completa** | Cinta de clasificar, ventana de retos, validación en servidor y panel básico | La planta se completa y se abre el ascensor |
 | **4. Plantas 2–4** | Fábrica circular, oficinas RSC y laboratorio ASG | Cada planta se completa en menos de 8 minutos |
-| **5. Plantas 5–6** | Planes, jefe final, frase y cierre | Partida completa de principio a fin |
+| **5. Planta 5** | Azotea, plan, jefe final, frase y cierre | Partida completa de principio a fin |
 | **6. Acabado** | Pistas, puntuación, debrief, CSV, audio, accesibilidad y pruebas de 30 clientes | Prueba real en aula y despliegue definitivo |
 
-La primera entrega jugable será el **hito 3**: una planta completa, multijugador y desplegada. Así se puede probar el concepto con el alumnado antes de construir las otras cinco.
+La primera entrega jugable será el **hito 3**: una planta completa, multijugador y desplegada. Así se puede probar el concepto con el alumnado antes de construir las otras cuatro.
 
 ---
 
@@ -197,5 +190,5 @@ La primera entrega jugable será el **hito 3**: una planta completa, multijugado
 
 1. Confirmar que tienes **cuenta de Cloudflare** y que podrás ejecutar `npx wrangler login` cuando toque desplegar.
 2. Decirme el **número aproximado de alumnos** por clase para la prueba de carga.
-3. Revisar el enfoque de las seis plantas y decirme si quieres cambiar el orden, el tono o algún contenido.
+3. Revisar el enfoque de las cinco plantas y decirme si quieres cambiar el orden, el tono o algún contenido.
 4. Cuando estés conforme, **cambiar al agente de implementación**. Empezaría por los hitos 0–3 y te enseñaría una planta 1 jugable y desplegada antes de seguir con el resto de la torre.

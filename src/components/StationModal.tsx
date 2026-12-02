@@ -6,6 +6,8 @@ export function StationModal() {
   const stationId = useRoom((state) => state.stationOpen);
   const game = useRoom((state) => state.game);
   const room = useRoom((state) => state.room);
+  const you = useRoom((state) => state.you);
+  const players = useRoom((state) => state.players);
   const selectedItem = useRoom((state) => state.selectedItem);
   const result = useRoom((state) => state.result);
   const closeStation = useRoom((state) => state.closeStation);
@@ -44,8 +46,27 @@ export function StationModal() {
   const floorSolved = floor
     ? Object.values(progress?.solved ?? {}).reduce((sum, ids) => sum + ids.length, 0)
     : 0;
-  const online = room?.online ?? 1;
-  const cap = floor ? Math.max(1, Math.ceil(floor.total / Math.min(6, Math.max(1, online)))) : 1;
+  const floorSolvedSet = new Set(Object.values(progress?.solved ?? {}).flat());
+  const assignments = floor && room ? room.assignments[floor.id] ?? {} : {};
+  const owners = item ? assignments[item.id] ?? [] : [];
+  const ownerLabel = owners
+    .map((ownerId) =>
+      ownerId === you?.id ? 'Tú' : players.find((player) => player.id === ownerId)?.name ?? 'Compañero/a',
+    )
+    .join(', ');
+  const myPending = floor
+    ? floor.stations.flatMap((station) =>
+        station.items
+          .filter(
+            (candidate) =>
+              !floorSolvedSet.has(candidate.id) &&
+              (assignments[candidate.id] ?? []).includes(you?.id ?? ''),
+          )
+          .map((candidate) => ({ ...candidate, station: station.title })),
+      )
+    : [];
+  const blockedByTask =
+    Boolean(item) && !isSolved && owners.length > 0 && !owners.includes(you?.id ?? '');
 
   useEffect(() => {
     if (!stationId) {
@@ -194,14 +215,24 @@ export function StationModal() {
             {station.items.map((candidate, index) => {
               const done = solved.includes(candidate.id);
               const active = candidate.id === item?.id;
+              const candidateOwners = assignments[candidate.id] ?? [];
+              const mine = you ? candidateOwners.includes(you.id) : false;
+              const shared = candidateOwners.length > 1;
               return (
                 <button
                   key={candidate.id}
-                  className={`item-button ${active ? 'is-active' : ''} ${done ? 'is-done' : ''}`}
+                  className={`item-button ${active ? 'is-active' : ''} ${done ? 'is-done' : ''} ${mine && !done ? 'is-mine' : ''}`}
                   onClick={() => pick(candidate.id)}
                 >
                   <span className="item-index">{done ? '✓' : String(index + 1).padStart(2, '0')}</span>
-                  <span className="item-label">{candidate.label}</span>
+                  <span className="item-label">
+                    {candidate.label}
+                    {!done && candidateOwners.length > 0 && (
+                      <em className={`item-owner ${mine ? 'is-mine' : ''}`}>
+                        {mine ? (shared ? 'Tu tarea compartida' : 'Tu tarea') : shared ? 'Tarea compartida' : 'Asignada'}
+                      </em>
+                    )}
+                  </span>
                   <span className="item-state">{done ? 'resuelto' : active ? 'abierto' : ''}</span>
                 </button>
               );
@@ -217,6 +248,23 @@ export function StationModal() {
                   </span>
                   <h3>{item.label}</h3>
                   {item.detail && <p>{item.detail}</p>}
+                  {!isSolved && owners.length > 0 && (
+                    <div className={`item-assignment ${blockedByTask ? 'is-other' : 'is-mine'}`}>
+                      <span>Asignada a</span>
+                      <strong>{ownerLabel}</strong>
+                      {owners.length > 1 && <em>Tarea compartida</em>}
+                    </div>
+                  )}
+                  {blockedByTask && myPending.length > 0 && (
+                    <div className="assignment-note">
+                      <span>⚠️</span>
+                      <p>
+                        Tu tarea pendiente es «{myPending[0].label}» ({myPending[0].station}). Si su
+                        responsable sigue activo en la planta, el terminal te pedirá terminarla antes
+                        de responder aquí.
+                      </p>
+                    </div>
+                  )}
                 </div>
 
                 {!isSolved && (
@@ -310,7 +358,8 @@ export function StationModal() {
                     💡 Ver pista de la planta <span className="cost">−50 pts</span>
                   </button>
                   <span className="cap-note">
-                    Con {online} personas, cada una puede aportar hasta {cap} retos en esta planta.
+                    Las tareas se reparten al iniciar la cumbre. Si sois más personas que retos, varias
+                    compartiréis la misma tarea.
                   </span>
                 </div>
               </>

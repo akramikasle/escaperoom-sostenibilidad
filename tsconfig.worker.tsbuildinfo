@@ -1,0 +1,1 @@
+{"root":["./worker/env.ts","./worker/index.ts","./worker/room.ts","./shared/content.ts","./shared/public.ts","./shared/types.ts","./shared/world.ts"],"version":"5.9.3"}

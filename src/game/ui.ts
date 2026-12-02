@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 
 export interface NearbyTarget {
-  kind: 'station' | 'elevator' | 'archive';
+  kind: 'station' | 'elevator' | 'stairs' | 'archive';
   id: string;
 }
 
@@ -14,6 +14,8 @@ interface UIState {
   setInteracted: () => void;
   elevatorOpen: boolean;
   setElevatorOpen: (open: boolean) => void;
+  stairsOpen: boolean;
+  setStairsOpen: (open: boolean) => void;
   dossierOpen: boolean;
   setDossierOpen: (open: boolean) => void;
   helpOpen: boolean;
@@ -41,6 +43,8 @@ export const useUI = create<UIState>((set) => ({
   setInteracted: () => set({ interacted: true }),
   elevatorOpen: false,
   setElevatorOpen: (elevatorOpen) => set({ elevatorOpen }),
+  stairsOpen: false,
+  setStairsOpen: (stairsOpen) => set({ stairsOpen }),
   dossierOpen: false,
   setDossierOpen: (dossierOpen) => set({ dossierOpen }),
   helpOpen: false,

@@ -40,13 +40,13 @@ export default function App() {
     return (
       <div className="loading-screen">
         <div className="loading-tower" aria-hidden="true">
-          {Array.from({ length: 6 }).map((_, index) => (
+          {Array.from({ length: 5 }).map((_, index) => (
             <span key={index} style={{ animationDelay: `${index * 120}ms` }} />
           ))}
         </div>
         <p className="eyebrow">Abriendo la torre</p>
         <h1>Conectando con la sala…</h1>
-        <p className="muted">Preparando avatares, ascensor y seis plantas.</p>
+        <p className="muted">Preparando avatares, ascensor, escaleras y cinco plantas.</p>
       </div>
     );
   }

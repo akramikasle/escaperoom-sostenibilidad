@@ -6,23 +6,22 @@
 
 /** Coordenadas compartidas entre cliente y servidor. */
 export const ROOM_BOUNDS = {
-  minX: -16.2,
-  maxX: 16.2,
-  minZ: -10.8,
-  maxZ: 10.8,
+  minX: -18.4,
+  maxX: 18.4,
+  minZ: -12.4,
+  maxZ: 12.4,
 };
 
 export const FLOOR_SPAWNS: SpawnPoint[] = [
-  { x: 0, z: 3.4, yaw: Math.PI },
-  { x: 0, z: 3.4, yaw: Math.PI },
-  { x: 0, z: 3.4, yaw: Math.PI },
-  { x: 0, z: 3.4, yaw: Math.PI },
-  { x: 0, z: 3.4, yaw: Math.PI },
-  { x: 0, z: 3.4, yaw: Math.PI },
+  { x: 0, z: 8.8, yaw: Math.PI },
+  { x: 0, z: 8.8, yaw: Math.PI },
+  { x: 0, z: 8.8, yaw: Math.PI },
+  { x: 0, z: 8.8, yaw: Math.PI },
+  { x: 0, z: 8.8, yaw: Math.PI },
 ];
 
 export function spawnFor(floor: number): SpawnPoint {
-  const spawn = FLOOR_SPAWNS[Math.max(0, Math.min(5, floor))] ?? FLOOR_SPAWNS[0];
+  const spawn = FLOOR_SPAWNS[Math.max(0, Math.min(FLOOR_SPAWNS.length - 1, floor))] ?? FLOOR_SPAWNS[0];
   return { ...spawn };
 }
 

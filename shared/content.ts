@@ -6,7 +6,7 @@ import type { FloorDef } from './types';
  * valida una respuesta; el cliente nunca recibe el solucionario completo.
  */
 export const GAME_TITLE = 'La Torre del Lavado Verde';
-export const GAME_SUBTITLE = 'Escape room 3D cooperativo · 6 plantas · 45–60 minutos';
+export const GAME_SUBTITLE = 'Escape room 3D cooperativo · 5 plantas · 45–60 minutos';
 export const FINAL_PHRASE = ['NADA', 'SE', 'TIRA', 'TODO', 'SE', 'TRANSFORMA'];
 
 export const FLOORS: FloorDef[] = [
@@ -120,7 +120,8 @@ export const FLOORS: FloorDef[] = [
         kind: 'quiz',
         title: 'La sala de control del vertedero',
         subtitle: 'Tres preguntas para detener la trituradora',
-        instructions: 'Cada persona puede responder una pregunta. La planta se completa cuando estén todas resueltas.',
+        instructions:
+          'Cada reto tiene una persona responsable; si sois más personas que preguntas, varias compartiréis tarea. La planta se completa cuando estén todas resueltas.',
         itemLabel: 'Pregunta',
         points: 120,
         hint: 'Repasa la secuencia lineal, la definición de obsolescencia programada y los datos de la moda rápida.',
@@ -587,19 +588,20 @@ export const FLOORS: FloorDef[] = [
   },
   {
     id: 4,
-    name: 'La Torre de los Planes',
-    short: 'Torre de planes',
-    theme: 'control',
-    word: 'SE',
+    name: 'La Azotea del Consejo',
+    short: 'Azotea',
+    theme: 'roof',
+    word: 'SE TRANSFORMA',
     intro:
-      'La sala de control muestra una ciudad con datos en tiempo real. Cinco losas holográficas flotan sobre la mesa: son las piezas de un plan de sostenibilidad. Sin un plan bien construido, el informe de Linear Corp es solo una presentación bonita.',
+      'La azotea está cubierta por una tormenta de eslóganes. En el centro, cinco losas holográficas flotan sobre la mesa del consejo: son las piezas del plan de sostenibilidad que Linear Corp nunca llegó a aprobar. Alrededor, el Gran Lavado Verde proyecta su holograma gigante sobre la ciudad. Primero hay que reconstruir el plan; después, apagar su campaña para siempre.',
     dossier: [
       'Un plan de sostenibilidad se estructura en cinco pasos: análisis de materialidad, objetivos, plan de acción, indicadores y seguimiento periódico.',
       'Los objetivos deben ser específicos, medibles, alcanzables, realistas y temporales (SMART). Los KPI miden el grado de consecución.',
       'La CSRD obliga a ciertas empresas a publicar información de sostenibilidad (EINF); los estándares GRI son los más usados en Europa. MSCI califica el riesgo ASG de CCC a AAA.',
       'Los bonos verdes financian proyectos ambientales; los azules, proyectos de agua; los naranjas, economía verde con impacto social. La digitalización (IA, IoT, Big Data) ayuda a medir y optimizar.',
+      'Integrar la sostenibilidad exige evaluar el impacto, definir objetivos con los stakeholders, incorporar los ASG en la cadena de valor, diseñar estrategias y medir el avance. Tener un plan no es ser sostenible: importan las acciones y los indicadores.',
     ],
-    hint: 'Primero se diagnostica, luego se fijan metas, después se decide qué hacer, se eligen indicadores y se revisa periódicamente. Sin seguimiento, el plan no sirve.',
+    hint: 'Primero reconstruye el plan en orden (materialidad → objetivos → acciones → indicadores → seguimiento). Después, en el duelo final, desconfía de los eslóganes sin datos y busca acciones concretas, objetivos con plazo y rendición de cuentas.',
     stations: [
       {
         id: 'f4-order',
@@ -736,27 +738,9 @@ export const FLOORS: FloorDef[] = [
           },
         ],
       },
-    ],
-  },
-  {
-    id: 5,
-    name: 'La Azotea del Consejo',
-    short: 'Azotea',
-    theme: 'roof',
-    word: 'TRANSFORMA',
-    intro:
-      'La azotea está cubierta por una tormenta de eslóganes. El Gran Lavado Verde proyecta su holograma gigante sobre la ciudad. Los seis sellos giran alrededor del consejo. Es el momento de demostrar todo lo aprendido y apagar su campaña para siempre.',
-    dossier: [
-      'Integrar la sostenibilidad exige evaluar el impacto, definir objetivos con los stakeholders, incorporar los ASG en la cadena de valor, diseñar estrategias y medir el avance.',
-      'El liderazgo sostenible establece la visión, los valores y el camino. Los beneficios incluyen capacidad financiera, ventaja competitiva, productividad, innovación y atracción de talento.',
-      'La digitalización es aliada: la IA optimiza sistemas, el IoT monitoriza en tiempo real y el Big Data detecta patrones de consumo.',
-      'Tener un plan no es ser sostenible. Importan los objetivos, las acciones y los indicadores que comunican el impacto real. El marketing sostenible fomenta el consumo responsable y no engaña.',
-    ],
-    hint: 'Este es el repaso final. Piensa en el ciclo completo: lineal → circular → RSC → ASG → plan → acción y transparencia.',
-    stations: [
       {
-        id: 'f5-boss',
-        floor: 5,
+        id: 'f4-boss',
+        floor: 4,
         kind: 'quiz',
         title: 'El Gran Lavado Verde',
         subtitle: 'Última batalla por la transparencia',
@@ -768,7 +752,7 @@ export const FLOORS: FloorDef[] = [
         targets: [],
         items: [
           {
-            id: 'f5-q1',
+            id: 'f4-b1',
             label: '¿Cuál es el primer paso para integrar la sostenibilidad en la empresa?',
             detail: 'Antes de actuar hay que saber dónde está la empresa.',
             options: [
@@ -781,7 +765,7 @@ export const FLOORS: FloorDef[] = [
             explain: 'El primer paso es evaluar el impacto para comprender en qué áreas actúa la empresa y cuál es su punto de partida.',
           },
           {
-            id: 'f5-q2',
+            id: 'f4-b2',
             label: '¿Qué debe establecer un líder sostenible?',
             detail: 'No basta con un eslogan: hay que marcar dirección.',
             options: [
@@ -794,7 +778,7 @@ export const FLOORS: FloorDef[] = [
             explain: 'Los líderes sostenibles establecen la visión, los valores y el camino hacia prácticas más éticas y sostenibles.',
           },
           {
-            id: 'f5-q3',
+            id: 'f4-b3',
             label: '¿Qué beneficio de la sostenibilidad ayuda a atraer y retener talento, sobre todo joven?',
             detail: 'Tiene que ver con las personas que quieren trabajar en la empresa.',
             options: [
@@ -807,7 +791,7 @@ export const FLOORS: FloorDef[] = [
             explain: 'La sostenibilidad mejora la reputación y hace la empresa más atractiva para el talento, especialmente para las personas jóvenes.',
           },
           {
-            id: 'f5-q4',
+            id: 'f4-b4',
             label: 'Una empresa usa IA para pronosticar fallos en sus máquinas y evitar consumos innecesarios. ¿Qué consigue?',
             detail: 'La tecnología no sustituye a la sostenibilidad: la hace más eficiente.',
             options: [
@@ -820,7 +804,7 @@ export const FLOORS: FloorDef[] = [
             explain: 'La IA ayuda a optimizar sistemas energéticos, automatizar procesos y reducir desperdicios.',
           },
           {
-            id: 'f5-q5',
+            id: 'f4-b5',
             label: '¿Qué campaña invita a reflexionar sobre el consumo innecesario y a reparar antes de comprar?',
             detail: 'Es una campaña real de una marca de ropa outdoor.',
             options: [
@@ -833,7 +817,7 @@ export const FLOORS: FloorDef[] = [
             explain: 'Patagonia invita a reflexionar sobre el consumo innecesario y a reparar antes de comprar.',
           },
           {
-            id: 'f5-q6',
+            id: 'f4-b6',
             label: '¿Qué es un informe de sostenibilidad?',
             detail: 'No es un catálogo ni una auditoría fiscal.',
             options: [
@@ -846,7 +830,7 @@ export const FLOORS: FloorDef[] = [
             explain: 'El informe comunica resultados, transparencia y rendición de cuentas ante los grupos de interés.',
           },
           {
-            id: 'f5-q7',
+            id: 'f4-b7',
             label: 'Tener un plan de sostenibilidad bien encuadernado, ¿implica ser sostenible?',
             detail: 'Piensa en la diferencia entre tener un documento y actuar.',
             options: [
@@ -859,7 +843,7 @@ export const FLOORS: FloorDef[] = [
             explain: 'Tener un plan no implica ser sostenible. Lo importante es fijar objetivos, actuar y reportar indicadores del impacto.',
           },
           {
-            id: 'f5-q8',
+            id: 'f4-b8',
             label: '¿Qué estrategia ISR invierte en proyectos medioambientales concretos con un impacto directo y medible?',
             detail: 'No es excluir ni invertir en empresas de forma general.',
             options: [
@@ -872,7 +856,7 @@ export const FLOORS: FloorDef[] = [
             explain: 'La inversión en proyectos específicos busca un impacto directo y medible, por ejemplo, financiar energía renovable o conservación.',
           },
           {
-            id: 'f5-q9',
+            id: 'f4-b9',
             label: '¿Qué etapa de la economía circular convierte los residuos en nuevos materiales o productos?',
             detail: 'Es posterior a la reutilización y la reparación.',
             options: [
@@ -885,7 +869,7 @@ export const FLOORS: FloorDef[] = [
             explain: 'El reciclaje transforma residuos en nuevos materiales o productos. La valorización aprovecha energéticamente lo que no se puede reciclar.',
           },
           {
-            id: 'f5-q10',
+            id: 'f4-b10',
             label: '¿Qué frase resume la economía circular?',
             detail: 'Es también la frase que abre la puerta de la azotea.',
             options: [
@@ -901,6 +885,7 @@ export const FLOORS: FloorDef[] = [
       },
     ],
   },
+
 ];
 
 export function getFloor(id: number): FloorDef | undefined {

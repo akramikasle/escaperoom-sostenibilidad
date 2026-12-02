@@ -1,0 +1,1 @@
+{"root":["./vite.config.ts","./scripts/load.ts","./scripts/smoke.ts","./tests/content.test.ts"],"version":"5.9.3"}

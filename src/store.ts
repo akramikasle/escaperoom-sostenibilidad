@@ -160,7 +160,7 @@ export const useRoom = create<Store>((set, get) => {
       case 'result': {
         const { t, ...result } = message;
         set({ result });
-        if (!result.ok && result.message === 'Turno compartido') {
+        if (!result.ok && result.message === 'Tarea asignada') {
           addToast('info', result.explain);
         }
         break;

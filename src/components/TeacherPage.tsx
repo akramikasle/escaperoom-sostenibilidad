@@ -334,12 +334,7 @@ export function TeacherPage() {
         'Precisión %',
         'Pistas',
         'Aportaciones totales',
-        'Aportaciones P1',
-        'Aportaciones P2',
-        'Aportaciones P3',
-        'Aportaciones P4',
-        'Aportaciones P5',
-        'Aportaciones P6',
+        ...floors.map((floor) => `Aportaciones P${floor.id + 1}`),
       ],
       ...teacherData.players.map((player) => [
         player.name,
@@ -562,7 +557,7 @@ export function TeacherPage() {
               </button>
               <button
                 className="btn btn-ghost"
-                disabled={(room?.maxUnlocked ?? 0) >= 5}
+                disabled={(room?.maxUnlocked ?? 0) >= floors.length - 1}
                 onClick={() => teacherAction({ kind: 'unlock' })}
                 title="Desbloquea la siguiente planta y entrega su sello"
               >
@@ -591,8 +586,11 @@ export function TeacherPage() {
             </div>
             <label className="toggle-row">
               <span>
-                <strong>Limitar turnos por planta</strong>
-                <em>Cada persona puede resolver un número limitado de retos por planta.</em>
+                <strong>Respetar las tareas asignadas</strong>
+                <em>
+                  Cada persona termina primero su tarea; si su responsable no está activo, el grupo
+                  puede ayudar.
+                </em>
               </span>
               <input
                 type="checkbox"
@@ -661,7 +659,7 @@ export function TeacherPage() {
               </h1>
               <p>
                 {playing
-                  ? `Ahora mismo hay ${online} personas conectadas. La planta actual es la ${paddedFloor(room?.maxUnlocked ?? 0)} y el ascensor ${room?.maxUnlocked ? 'ya permite subir' : 'sigue cerrado'}.`
+                  ? `Ahora mismo hay ${online} personas conectadas. La planta actual es la ${paddedFloor(room?.maxUnlocked ?? 0)} y ${room?.maxUnlocked ? 'el ascensor y las escaleras ya permiten subir' : 'el ascensor y las escaleras siguen cerrados'}.`
                   : finished
                     ? 'Revisa el informe, descarga los CSV y comentad juntos las preguntas que más han costado.'
                     : 'Cuando toda la clase esté en línea, pulsa «Iniciar partida». Todos empezaréis en la planta 1.'}
@@ -704,9 +702,13 @@ export function TeacherPage() {
               <span>Sellos</span>
               <strong>
                 {floors.filter((floor) => room?.floors[floor.id]?.complete).length}
-                <em>/6</em>
+                <em>/{floors.length}</em>
               </strong>
-              <p>{room?.maxUnlocked === 5 ? 'Azotea desbloqueada' : `Siguiente: planta ${(room?.maxUnlocked ?? 0) + 1}`}</p>
+              <p>
+                {(room?.maxUnlocked ?? 0) >= floors.length - 1
+                  ? 'Azotea desbloqueada'
+                  : `Siguiente: planta ${(room?.maxUnlocked ?? 0) + 1}`}
+              </p>
             </div>
           </section>
 
@@ -714,7 +716,7 @@ export function TeacherPage() {
             <div className="card-head">
               <div>
                 <span className="eyebrow">Progreso de la torre</span>
-                <h2>Seis plantas, una salida</h2>
+                <h2>Cinco plantas, una salida</h2>
               </div>
               <span className="mini-note">Actualizado en directo</span>
             </div>
@@ -878,7 +880,13 @@ export function TeacherPage() {
                 <div className="debrief-kpis">
                   <div><span>Precisión global</span><strong>{accuracy}%</strong></div>
                   <div><span>Intentos totales</span><strong>{totalAttempts}</strong></div>
-                  <div><span>Sellos</span><strong>{floors.filter((floor) => room?.floors[floor.id]?.complete).length}/6</strong></div>
+                  <div>
+                    <span>Sellos</span>
+                    <strong>
+                      {floors.filter((floor) => room?.floors[floor.id]?.complete).length}/
+                      {floors.length}
+                    </strong>
+                  </div>
                   <div><span>Personas</span><strong>{teacher.players.length}</strong></div>
                 </div>
                 <div className="debrief-floors">

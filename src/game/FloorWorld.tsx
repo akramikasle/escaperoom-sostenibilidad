@@ -1,15 +1,28 @@
 import { Html } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import type { Group, MeshStandardMaterial } from 'three';
 import { useRoom } from '../store';
-import { FloorDecor } from './Decor';
 import { ARCHIVE, ELEVATOR, FLOOR_PLACEMENTS } from './layout';
 import { useUI } from './ui';
+import { FLOOR_MAPS, type FloorMap, type MapZone } from './maps';
+import { FloorZoneLabel, MapPropMesh } from './MapProps';
 
 const NO_SOLVED: string[] = [];
 
-function StationTerminal({ floorId, spot, index }: { floorId: number; spot: (typeof FLOOR_PLACEMENTS)[number]['stations'][number]; index: number }) {
+/* ------------------------------------------------------------------ */
+/* Terminales de retos                                                 */
+/* ------------------------------------------------------------------ */
+
+function StationTerminal({
+  floorId,
+  spot,
+  index,
+}: {
+  floorId: number;
+  spot: (typeof FLOOR_PLACEMENTS)[number]['stations'][number];
+  index: number;
+}) {
   const station = useRoom((state) =>
     state.game?.floors[floorId]?.stations.find((candidate) => candidate.id === spot.stationId),
   );
@@ -17,9 +30,7 @@ function StationTerminal({ floorId, spot, index }: { floorId: number; spot: (typ
     (state) => state.room?.floors[floorId]?.solved[spot.stationId] ?? NO_SOLVED,
   );
   const phase = useRoom((state) => state.room?.phase ?? 'lobby');
-  const active = useUI(
-    (state) => state.nearby?.kind === 'station' && state.nearby.id === spot.stationId,
-  );
+  const active = useUIStation(spot.stationId);
   const icon = useRef<Group>(null);
   const ring = useRef<Group>(null);
   const screen = useRef<MeshStandardMaterial>(null);
@@ -45,7 +56,7 @@ function StationTerminal({ floorId, spot, index }: { floorId: number; spot: (typ
   return (
     <group>
       <group position={[spot.x, 0, spot.z]} rotation-y={spot.facing}>
-        <mesh rotation-x={-Math.PI / 2} position={[0, 0.025, 0]}>
+        <mesh rotation-x={-Math.PI / 2} position={[0, 0.03, 0]}>
           <ringGeometry args={[1.15, 1.4, 30]} />
           <meshBasicMaterial color={accent} transparent opacity={active ? 0.95 : 0.35} />
         </mesh>
@@ -112,12 +123,29 @@ function StationTerminal({ floorId, spot, index }: { floorId: number; spot: (typ
             {solvedCount}/{total} retos
             {phase === 'lobby' && <em> · esperando inicio</em>}
           </span>
-          {active && <span className="station-prompt">Pulsa <kbd>E</kbd> para conectar</span>}
+          {active && (
+            <span className="station-prompt">
+              Pulsa <kbd>E</kbd> para conectar
+            </span>
+          )}
         </div>
       </Html>
     </group>
   );
 }
+
+function useUIStation(stationId: string): boolean {
+  return useRoom((state) => state.room !== null) && useNearby(stationId);
+}
+
+function useNearby(id: string): boolean {
+  const nearby = useUI((state) => state.nearby);
+  return nearby?.kind === 'station' && nearby.id === id;
+}
+
+/* ------------------------------------------------------------------ */
+/* Ascensor                                                            */
+/* ------------------------------------------------------------------ */
 
 function Elevator() {
   const floorId = useRoom((state) => state.you?.floor ?? 0);
@@ -144,7 +172,11 @@ function Elevator() {
 
   return (
     <group>
-      <group position={[ELEVATOR.x, 0, 10.38]}>
+      <group position={[ELEVATOR.x, 0, ELEVATOR.z]}>
+        <mesh position={[0, 2.6, 0.72]}>
+          <boxGeometry args={[4.7, 5.2, 1.7]} />
+          <meshStandardMaterial color="#111917" metalness={0.4} roughness={0.6} />
+        </mesh>
         <mesh position={[0, 2.4, 0]}>
           <boxGeometry args={[3.9, 4.9, 0.36]} />
           <meshStandardMaterial color="#141d1b" metalness={0.5} roughness={0.45} />
@@ -182,10 +214,11 @@ function Elevator() {
           <cylinderGeometry args={[0.13, 0.13, 0.3, 12]} />
           <meshStandardMaterial color="#c4d6cf" metalness={0.7} />
         </mesh>
+        <pointLight position={[0, 3.2, -0.9]} color={available ? '#6ef2c4' : '#ffc857'} intensity={nearby ? 14 : 6} distance={8} />
       </group>
       <Html
         center
-        position={[ELEVATOR.x, 5.15, 10.1]}
+        position={[ELEVATOR.x, 5.15, ELEVATOR.z - 0.6]}
         distanceFactor={12}
         zIndexRange={[5, 0]}
         style={{ pointerEvents: 'none', userSelect: 'none' }}
@@ -200,6 +233,125 @@ function Elevator() {
   );
 }
 
+/* ------------------------------------------------------------------ */
+/* Escaleras                                                           */
+/* ------------------------------------------------------------------ */
+
+const STEP_COUNT = 16;
+const STEP_RISE = 0.27;
+const STEP_DEPTH = 0.27;
+const STEP_BASE_Z = -7.8;
+
+function Stairs() {
+  const floorId = useRoom((state) => state.you?.floor ?? 0);
+  const room = useRoom((state) => state.room);
+  const nearby = useUI((state) => state.nearby?.kind === 'stairs');
+  const map = FLOOR_MAPS[floorId] ?? FLOOR_MAPS[0];
+  const canGoUp = (room?.maxUnlocked ?? 0) > floorId;
+  const canGoDown = floorId > 0;
+  const available = room?.phase === 'playing' && (canGoUp || canGoDown);
+  const accent = map.accent;
+  const glow = useRef<MeshStandardMaterial>(null);
+
+  useFrame((state) => {
+    if (glow.current) {
+      glow.current.emissiveIntensity = (available ? 0.9 : 0.28) + Math.sin(state.clock.elapsedTime * 2.2) * 0.18;
+    }
+  });
+
+  const steps = useMemo(
+    () =>
+      Array.from({ length: STEP_COUNT }, (_, index) => ({
+        z: STEP_BASE_Z - index * STEP_DEPTH,
+        height: (index + 1) * STEP_RISE,
+      })),
+    [],
+  );
+  const topY = STEP_COUNT * STEP_RISE;
+  const topZ = STEP_BASE_Z - (STEP_COUNT - 1) * STEP_DEPTH;
+
+  return (
+    <group>
+      <group position={[0, 0, 0]}>
+        {steps.map((step, index) => (
+          <mesh key={index} position={[0, step.height / 2, step.z]} receiveShadow>
+            <boxGeometry args={[2.8, step.height, STEP_DEPTH + 0.02]} />
+            <meshStandardMaterial
+              color={index % 2 ? '#3a4642' : '#313d39'}
+              metalness={0.25}
+              roughness={0.68}
+            />
+          </mesh>
+        ))}
+        {[-1.55, 1.55].map((x) => (
+          <group key={x}>
+            {[0, 4, 8, 12, 15].map((index) => (
+              <mesh key={index} position={[x, ((index + 1) * STEP_RISE) / 2 + 1.15, STEP_BASE_Z - index * STEP_DEPTH]}>
+                <boxGeometry args={[0.06, 2.3, 0.06]} />
+                <meshStandardMaterial color="#1c2623" metalness={0.55} roughness={0.4} />
+              </mesh>
+            ))}
+            <mesh
+              position={[x, topY / 2 + 1.15, STEP_BASE_Z - (STEP_COUNT - 1) * STEP_DEPTH * 0.5]}
+              rotation-x={-Math.atan2(topY, STEP_COUNT * STEP_DEPTH)}
+            >
+              <boxGeometry args={[0.08, 0.07, 4.5]} />
+              <meshStandardMaterial color={accent} emissive={accent} emissiveIntensity={0.55} />
+            </mesh>
+          </group>
+        ))}
+        <mesh position={[0, topY / 2, STEP_BASE_Z - STEP_COUNT * STEP_DEPTH * 0.5]}>
+          <boxGeometry args={[2.8, topY, 0.08]} />
+          <meshStandardMaterial color="#2a3531" metalness={0.3} roughness={0.7} />
+        </mesh>
+        <mesh position={[0, topY + 0.06, topZ - 0.34]}>
+          <boxGeometry args={[2.8, 0.16, 0.8]} />
+          <meshStandardMaterial color="#384641" metalness={0.35} roughness={0.55} />
+        </mesh>
+        <mesh position={[0, topY + 1.65, -12.7]}>
+          <planeGeometry args={[1.8, 3.0]} />
+          <meshStandardMaterial
+            ref={glow}
+            color={accent}
+            emissive={accent}
+            emissiveIntensity={0.55}
+            transparent
+            opacity={available ? 0.5 : 0.24}
+          />
+        </mesh>
+        <pointLight position={[0, topY + 1.2, -11.6]} color={accent} intensity={nearby ? 18 : 8} distance={10} />
+        <mesh rotation-x={-Math.PI / 2} position={[0, 0.035, -7.25]}>
+          <ringGeometry args={[1.0, 1.2, 28]} />
+          <meshBasicMaterial color={accent} transparent opacity={nearby ? 0.9 : 0.32} />
+        </mesh>
+      </group>
+      <Html
+        center
+        position={[0, 4.9, -8.2]}
+        distanceFactor={12}
+        zIndexRange={[5, 0]}
+        style={{ pointerEvents: 'none', userSelect: 'none' }}
+      >
+        <div className={`stairs-label ${nearby ? 'is-active' : ''} ${available ? 'is-open' : 'is-locked'}`}>
+          <span>ESCALERAS</span>
+          <strong>{canGoUp ? 'Subir a la planta siguiente' : floorId === 0 ? 'Planta baja' : 'Bajar a la planta anterior'}</strong>
+          <em>
+            {room?.phase !== 'playing'
+              ? 'Esperando inicio'
+              : available
+                ? 'Disponible · E'
+                : 'Completa la planta para subir'}
+          </em>
+        </div>
+      </Html>
+    </group>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Archivo                                                             */
+/* ------------------------------------------------------------------ */
+
 function ArchiveKiosk() {
   const nearby = useUI((state) => state.nearby?.kind === 'archive');
   const spin = useRef<Group>(null);
@@ -208,7 +360,7 @@ function ArchiveKiosk() {
   });
   return (
     <group position={[ARCHIVE.x, 0, ARCHIVE.z]}>
-      <mesh rotation-x={-Math.PI / 2} position={[0, 0.025, 0]}>
+      <mesh rotation-x={-Math.PI / 2} position={[0, 0.03, 0]}>
         <ringGeometry args={[0.62, 0.82, 24]} />
         <meshBasicMaterial color="#6ef2c4" transparent opacity={nearby ? 0.9 : 0.35} />
       </mesh>
@@ -246,249 +398,205 @@ function ArchiveKiosk() {
   );
 }
 
-function RoomShell({ floorId }: { floorId: number }) {
-  const placement = FLOOR_PLACEMENTS[floorId];
-  const floorData = useRoom((state) => state.game?.floors[floorId]);
-  const roof = floorId === 5;
-  const wallHeight = roof ? 1.35 : 6.4;
-  const wallY = wallHeight / 2;
+/* ------------------------------------------------------------------ */
+/* Suelo, zonas y muros                                                */
+/* ------------------------------------------------------------------ */
 
+function ZoneTrim({ zone, accent, y }: { zone: MapZone; accent: string; y: number }) {
+  const trim = zone.trim ?? accent;
+  const t = 0.055;
+  return (
+    <group>
+      {[
+        [zone.x, zone.z - zone.d / 2, zone.w, t],
+        [zone.x, zone.z + zone.d / 2, zone.w, t],
+        [zone.x - zone.w / 2, zone.z, t, zone.d],
+        [zone.x + zone.w / 2, zone.z, t, zone.d],
+      ].map(([x, z, w, d], index) => (
+        <mesh key={index} position={[x, y, z]} rotation-x={-Math.PI / 2}>
+          <planeGeometry args={[w, d]} />
+          <meshBasicMaterial color={trim} transparent opacity={0.72} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+function MapShell({ map, floorId }: { map: FloorMap; floorId: number }) {
+  const roof = map.roof;
   return (
     <group>
       <mesh position={[0, -0.25, 0]} receiveShadow>
-        <boxGeometry args={[32.4, 0.5, 21.6]} />
-        <meshStandardMaterial color={placement.floor} roughness={0.82} metalness={0.15} />
+        <boxGeometry args={[map.width, 0.5, map.depth]} />
+        <meshStandardMaterial color={map.floor} roughness={0.82} metalness={0.15} />
       </mesh>
-      <mesh position={[0, 0.006, 0]} rotation-x={-Math.PI / 2}>
-        <planeGeometry args={[31.6, 20.8]} />
-        <meshStandardMaterial color={placement.floor} roughness={0.75} metalness={0.12} />
+      <mesh position={[0, 0.003, 0]} rotation-x={-Math.PI / 2}>
+        <planeGeometry args={[map.width - 0.8, map.depth - 0.8]} />
+        <meshStandardMaterial color={map.floor} roughness={0.75} metalness={0.12} />
       </mesh>
       <gridHelper
-        args={[31.2, 26, placement.accent, placement.wall]}
-        position={[0, 0.02, 0]}
+        args={[map.width - 2.4, 34, map.accent, map.wall]}
+        position={[0, 0.012, 0]}
+        scale={[1, 1, (map.depth - 2.4) / (map.width - 2.4)]}
         material-transparent
-        material-opacity={0.1}
+        material-opacity={0.09}
       />
-      <mesh position={[0, 0.024, 3.4]} rotation-x={-Math.PI / 2}>
-        <ringGeometry args={[2.15, 2.3, 48]} />
-        <meshBasicMaterial color={placement.accent} transparent opacity={0.14} />
-      </mesh>
-      <mesh position={[0, 0.024, 3.4]} rotation-x={-Math.PI / 2}>
-        <ringGeometry args={[1.1, 1.16, 40]} />
-        <meshBasicMaterial color={placement.accent} transparent opacity={0.1} />
-      </mesh>
 
-      <mesh position={[0, wallY, -10.8]}>
-        <boxGeometry args={[32.4, wallHeight, 0.4]} />
-        <meshStandardMaterial color={placement.wall} roughness={0.85} />
-      </mesh>
-      <mesh position={[0, wallY, 10.8]}>
-        <boxGeometry args={[32.4, wallHeight, 0.4]} />
-        <meshStandardMaterial color={placement.wall} roughness={0.85} />
-      </mesh>
-      <mesh position={[-16.2, wallY, 0]}>
-        <boxGeometry args={[0.4, wallHeight, 21.2]} />
-        <meshStandardMaterial color={placement.wall} roughness={0.85} />
-      </mesh>
-      <mesh position={[16.2, wallY, 0]}>
-        <boxGeometry args={[0.4, wallHeight, 21.2]} />
-        <meshStandardMaterial color={placement.wall} roughness={0.85} />
-      </mesh>
+      {map.zones.map((zone, index) => (
+        <group key={`zone-${index}`}>
+          <mesh position={[zone.x, 0.018 + index * 0.0006, zone.z]} rotation-x={-Math.PI / 2}>
+            <planeGeometry args={[zone.w, zone.d]} />
+            <meshStandardMaterial color={zone.color} roughness={0.82} metalness={0.1} />
+          </mesh>
+          <ZoneTrim zone={zone} accent={map.accent} y={0.036 + index * 0.0006} />
+          <FloorZoneLabel zone={zone} index={index} />
+        </group>
+      ))}
 
-      <mesh position={[0, 2.75, -10.57]}>
-        <planeGeometry args={[12.4, 4.3]} />
-        <meshStandardMaterial color="#0a1713" roughness={0.7} metalness={0.15} />
-      </mesh>
-      {[
-        [0, 4.94, 12.4, 0.05],
-        [0, 0.58, 12.4, 0.05],
-      ].map(([x, y, w, h], index) => (
-        <mesh key={`frame-${index}`} position={[x, y, -10.55]}>
-          <boxGeometry args={[w, h, 0.03]} />
-          <meshStandardMaterial
-            color={placement.accent}
-            emissive={placement.accent}
-            emissiveIntensity={0.9}
-          />
-        </mesh>
-      ))}
-      {[-6.18, 6.18].map((x) => (
-        <mesh key={`frame-side-${x}`} position={[x, 2.75, -10.55]}>
-          <boxGeometry args={[0.05, 4.34, 0.03]} />
-          <meshStandardMaterial
-            color={placement.accent}
-            emissive={placement.accent}
-            emissiveIntensity={0.7}
-          />
-        </mesh>
-      ))}
-      <mesh position={[0, 0.16, -10.56]}>
-        <boxGeometry args={[32, 0.28, 0.08]} />
-        <meshStandardMaterial color="#0b1713" roughness={0.8} />
-      </mesh>
-      <mesh position={[0, 0.16, 10.56]}>
-        <boxGeometry args={[32, 0.28, 0.08]} />
-        <meshStandardMaterial color="#0b1713" roughness={0.8} />
-      </mesh>
-      {[-16.06, 16.06].map((x) => (
-        <mesh key={`base-${x}`} position={[x, 0.16, 0]}>
-          <boxGeometry args={[0.08, 0.28, 21]} />
-          <meshStandardMaterial color="#0b1713" roughness={0.8} />
-        </mesh>
+      {map.walls.map((wall, index) => (
+        <group key={`wall-${index}`}>
+          <mesh position={[wall.x, (wall.h ?? 5.6) / 2, wall.z]} castShadow receiveShadow>
+            <boxGeometry args={[wall.w, wall.h ?? 5.6, wall.d]} />
+            <meshStandardMaterial color={wall.color ?? map.wall} roughness={0.82} metalness={0.12} />
+          </mesh>
+          <mesh position={[wall.x, (wall.h ?? 5.6) + 0.035, wall.z]}>
+            <boxGeometry args={[wall.w, 0.07, wall.d]} />
+            <meshStandardMaterial color={map.accent} emissive={map.accent} emissiveIntensity={0.22} transparent opacity={0.62} />
+          </mesh>
+        </group>
       ))}
 
       {!roof && (
         <>
-          <mesh position={[0, 6.42, 0]}>
-            <boxGeometry args={[32.4, 0.3, 21.2]} />
-            <meshStandardMaterial color={placement.ceiling} roughness={0.9} />
+          <mesh position={[0, 6.48, 0]}>
+            <boxGeometry args={[map.width, 0.3, map.depth]} />
+            <meshStandardMaterial color={map.ceiling} roughness={0.92} />
           </mesh>
-          {[-5, 0, 5].map((z) => (
-            <mesh key={z} position={[0, 6.24, z]}>
-              <boxGeometry args={[18, 0.08, 0.36]} />
-              <meshStandardMaterial color="#d8fff2" emissive="#b9ffe9" emissiveIntensity={1.4} />
-            </mesh>
-          ))}
-          {[-6.4, 0, 6.4].map((x) => (
-            <group key={x} position={[x, 5.88, 0]}>
-              <mesh>
-                <cylinderGeometry args={[0.08, 0.08, 0.55, 6]} />
-                <meshStandardMaterial color="#27332f" />
-              </mesh>
-              <mesh position={[0, -0.28, 0]}>
-                <cylinderGeometry args={[0.3, 0.2, 0.18, 8]} />
-                <meshStandardMaterial color="#f4fff9" emissive="#d8fff2" emissiveIntensity={0.7} />
-              </mesh>
-            </group>
-          ))}
-        </>
-      )}
-
-      {!roof && (
-        <>
-          <mesh position={[0, 3.65, -10.55]}>
-            <boxGeometry args={[30.5, 0.045, 0.045]} />
-            <meshStandardMaterial color={placement.accent} emissive={placement.accent} emissiveIntensity={0.75} />
-          </mesh>
-          <mesh position={[-15.95, 3.65, 0]}>
-            <boxGeometry args={[0.045, 0.045, 19]} />
-            <meshStandardMaterial color={placement.accent} emissive={placement.accent} emissiveIntensity={0.6} />
-          </mesh>
-          <mesh position={[15.95, 3.65, 0]}>
-            <boxGeometry args={[0.045, 0.045, 19]} />
-            <meshStandardMaterial color={placement.accent} emissive={placement.accent} emissiveIntensity={0.6} />
-          </mesh>
-          {[-6, -2, 2, 6].map((z) => (
+          {[-map.depth / 4, 0, map.depth / 4].map((z) => (
             <group key={z}>
-              <mesh position={[-15.96, 2.1, z]} rotation-y={Math.PI / 2}>
-                <planeGeometry args={[2.6, 1.5]} />
-                <meshStandardMaterial color="#0c1a24" emissive={placement.accent} emissiveIntensity={0.18} />
+              <mesh position={[0, 6.3, z]}>
+                <boxGeometry args={[map.width * 0.48, 0.08, 0.28]} />
+                <meshStandardMaterial color="#d8fff2" emissive="#b9ffe9" emissiveIntensity={1.45} />
               </mesh>
-              <mesh position={[15.96, 2.1, z]} rotation-y={-Math.PI / 2}>
-                <planeGeometry args={[2.6, 1.5]} />
-                <meshStandardMaterial color="#0c1a24" emissive={placement.accent} emissiveIntensity={0.18} />
-              </mesh>
-            </group>
-          ))}
-        </>
-      )}
-
-      {roof && (
-        <>
-          {[
-            [0, 10.65, 32.4, 0.25],
-            [0, -10.65, 32.4, 0.25],
-          ].map(([x, z, w, d], index) => (
-            <mesh key={`z-${index}`} position={[x, 0.65, z]}>
-              <boxGeometry args={[w, 1.3, d]} />
-              <meshStandardMaterial color="#1c2624" roughness={0.8} />
-            </mesh>
-          ))}
-          {[-16.05, 16.05].map((x, index) => (
-            <mesh key={`x-${index}`} position={[x, 0.65, 0]}>
-              <boxGeometry args={[0.25, 1.3, 21.3]} />
-              <meshStandardMaterial color="#1c2624" roughness={0.8} />
-            </mesh>
-          ))}
-          {[-12, 12].map((x) => (
-            <group key={x} position={[x, 0.1, -7.4]}>
-              {[0, 1, 2].map((panel) => (
-                <mesh key={panel} position={[panel * 1.3, 0.18, 0]} rotation-x={-0.18} rotation-z={-0.1}>
-                  <boxGeometry args={[1.15, 0.06, 1.9]} />
-                  <meshStandardMaterial
-                    color="#173049"
-                    emissive="#3c7fa3"
-                    emissiveIntensity={0.25}
-                    metalness={0.5}
-                    roughness={0.35}
-                  />
+              {[-map.width / 4, map.width / 4].map((x) => (
+                <mesh key={x} position={[x, 6.14, z]}>
+                  <cylinderGeometry args={[0.13, 0.24, 0.2, 8]} />
+                  <meshStandardMaterial color="#26322f" metalness={0.4} />
                 </mesh>
               ))}
             </group>
           ))}
-          <group position={[11.8, 0.4, 7.2]}>
-            <mesh>
-              <cylinderGeometry args={[0.12, 0.2, 5.2, 8]} />
-              <meshStandardMaterial color="#3c4a46" metalness={0.6} />
+          {[-map.width / 2 + 1.2, map.width / 2 - 1.2].map((x) => (
+            <mesh key={`rail-${x}`} position={[x, 3.7, 0]}>
+              <boxGeometry args={[0.05, 0.05, map.depth - 4]} />
+              <meshStandardMaterial color={map.accent} emissive={map.accent} emissiveIntensity={0.6} />
             </mesh>
-            <mesh position={[0, 2.7, 0]}>
-              <sphereGeometry args={[0.22, 10, 8]} />
-              <meshStandardMaterial color="#ff7a6b" emissive="#ff7a6b" emissiveIntensity={1.4} />
-            </mesh>
-            {[1.4, 2.2].map((y) => (
-              <mesh key={y} position={[0, y, 0]} rotation-z={Math.PI / 2}>
-                <cylinderGeometry args={[0.05, 0.05, 1.0, 6]} />
-                <meshStandardMaterial color="#485853" />
-              </mesh>
-            ))}
-          </group>
+          ))}
+          <mesh position={[0, 3.7, -map.depth / 2 + 0.9]}>
+            <boxGeometry args={[map.width - 2.6, 0.05, 0.05]} />
+            <meshStandardMaterial color={map.accent} emissive={map.accent} emissiveIntensity={0.6} />
+          </mesh>
+          <mesh position={[0, 5.2, -map.depth / 2 + 0.55]}>
+            <planeGeometry args={[9.4, 1.25]} />
+            <meshStandardMaterial color="#0d1a17" emissive={map.accent} emissiveIntensity={0.12} />
+          </mesh>
+          <Html
+            center
+            position={[0, 5.2, -map.depth / 2 + 0.62]}
+            distanceFactor={13}
+            zIndexRange={[3, 0]}
+            style={{ pointerEvents: 'none', userSelect: 'none' }}
+          >
+            <div className="wall-sign">
+              <span>PLANTA {String(floorId + 1).padStart(2, '0')} · LINEAR CORP</span>
+              <strong>{useFloorName(floorId)}</strong>
+            </div>
+          </Html>
         </>
       )}
 
-      <Html
-        center
-        position={[0, roof ? 4.7 : 5.1, -10.45]}
-        distanceFactor={16}
-        zIndexRange={[3, 0]}
-        style={{ pointerEvents: 'none', userSelect: 'none' }}
-      >
-        <div className="wall-sign">
-          <span>PLANTA {String(floorId + 1).padStart(2, '0')} · LINEAR CORP</span>
-          <strong>{floorData?.name ?? ''}</strong>
-        </div>
-      </Html>
+      {roof && <RoofSkyline accent={map.accent} />}
+    </group>
+  );
+}
 
-      {[ -8.8, 8.8 ].map((x, index) => (
-        <mesh key={x} position={[x, 0.016, 3.2]} rotation-x={-Math.PI / 2}>
-          <planeGeometry args={[3.6, 0.14]} />
-          <meshBasicMaterial color={index === 0 ? '#ffb347' : '#ff8f66'} transparent opacity={0.35} />
+function useFloorName(floorId: number): string {
+  return useRoom((state) => state.game?.floors[floorId]?.name ?? '');
+}
+
+function RoofSkyline({ accent }: { accent: string }) {
+  const buildings = useMemo(() => {
+    const items: { x: number; z: number; w: number; h: number; d: number }[] = [];
+    let seed = 12;
+    const random = () => {
+      seed = (seed * 48271) % 2147483647;
+      return seed / 2147483647;
+    };
+    for (let i = 0; i < 28; i += 1) {
+      const angle = (i / 28) * Math.PI * 2;
+      const radius = 24 + random() * 9;
+      items.push({
+        x: Math.cos(angle) * radius,
+        z: Math.sin(angle) * radius,
+        w: 1.8 + random() * 3.2,
+        h: 3 + random() * 12,
+        d: 1.8 + random() * 3.2,
+      });
+    }
+    return items;
+  }, []);
+
+  return (
+    <group>
+      {buildings.map((building, index) => (
+        <mesh key={index} position={[building.x, building.h / 2 - 1.6, building.z]}>
+          <boxGeometry args={[building.w, building.h, building.d]} />
+          <meshStandardMaterial color={index % 4 === 0 ? '#15232d' : '#0e1a22'} roughness={0.9} />
         </mesh>
       ))}
-      <mesh position={[0, 0.014, 8.6]} rotation-x={-Math.PI / 2}>
-        <planeGeometry args={[5.4, 0.12]} />
-        <meshBasicMaterial color={placement.accent} transparent opacity={0.4} />
+      <mesh position={[-10, 8.4, -20]}>
+        <sphereGeometry args={[1.35, 20, 16]} />
+        <meshBasicMaterial color="#d9fff1" />
+      </mesh>
+      <mesh position={[10.5, 1.2, -14.5]}>
+        <planeGeometry args={[10.5, 3.0]} />
+        <meshBasicMaterial color="#0b1714" transparent opacity={0.7} />
+      </mesh>
+      <mesh position={[10.5, 1.2, -14.45]}>
+        <planeGeometry args={[8.2, 0.08]} />
+        <meshBasicMaterial color={accent} transparent opacity={0.5} />
       </mesh>
     </group>
   );
 }
 
+/* ------------------------------------------------------------------ */
+/* Mundo de la planta                                                  */
+/* ------------------------------------------------------------------ */
+
 export function FloorWorld({ floorId }: { floorId: number }) {
   const placement = FLOOR_PLACEMENTS[floorId] ?? FLOOR_PLACEMENTS[0];
+  const map = placement.map;
+  const roof = map.roof;
+
   return (
     <group>
-      <ambientLight intensity={0.85} color="#d9f7ec" />
-      <hemisphereLight args={['#c8ffe9', '#20322c', 0.85]} />
-      <directionalLight position={[9, 13, 7]} intensity={1.9} color="#f2fff9" />
-      <pointLight position={[-11, 5.4, 2]} color={placement.accent} intensity={18} distance={18} />
-      <pointLight position={[11, 5.4, 2]} color={placement.accent} intensity={14} distance={16} />
-      {floorId === 5 && <pointLight position={[0, 6, -7]} color="#f472b6" intensity={24} distance={20} />}
+      <ambientLight intensity={roof ? 0.9 : 0.78} color="#d9f7ec" />
+      <hemisphereLight args={[roof ? '#9dd8ef' : '#c8ffe9', '#20322c', roof ? 0.9 : 0.72]} />
+      <directionalLight position={[9, 13, 7]} intensity={roof ? 2.2 : 1.65} color="#f2fff9" />
+      <pointLight position={[-10.5, 5.4, 1.5]} color={map.accent} intensity={roof ? 12 : 18} distance={20} />
+      <pointLight position={[10.5, 5.4, 1.5]} color={map.accent} intensity={roof ? 10 : 14} distance={18} />
+      {roof && <pointLight position={[0, 7, -4]} color="#f472b6" intensity={28} distance={24} />}
 
-      <RoomShell floorId={floorId} />
-      <FloorDecor floorId={floorId} accent={placement.accent} />
+      <MapShell map={map} floorId={floorId} />
+      {map.props.map((prop, index) => (
+        <MapPropMesh key={`prop-${index}`} prop={prop} />
+      ))}
       {placement.stations.map((spot, index) => (
         <StationTerminal key={spot.stationId} floorId={floorId} spot={spot} index={index} />
       ))}
       <Elevator />
+      <Stairs />
       <ArchiveKiosk />
     </group>
   );

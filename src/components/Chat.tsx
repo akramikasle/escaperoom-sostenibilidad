@@ -16,6 +16,7 @@ export function Chat() {
   const setChatOpen = useUI((state) => state.setChatOpen);
   const focusSignal = useUI((state) => state.chatFocusSignal);
   const elevatorOpen = useUI((state) => state.elevatorOpen);
+  const stairsOpen = useUI((state) => state.stairsOpen);
   const dossierOpen = useUI((state) => state.dossierOpen);
   const helpOpen = useUI((state) => state.helpOpen);
   const [text, setText] = useState('');
@@ -32,7 +33,7 @@ export function Chat() {
   }, [chat.length, chatOpen]);
 
   if (!you || !room) return null;
-  if (stationOpen || elevatorOpen || dossierOpen || helpOpen) return null;
+  if (stationOpen || elevatorOpen || stairsOpen || dossierOpen || helpOpen) return null;
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -43,7 +44,7 @@ export function Chat() {
   }
 
   return (
-    <aside className={`chat-panel ${chatOpen ? 'is-open' : 'is-closed'} ${you.floor === 5 ? 'has-boss' : ''}`}>
+    <aside className={`chat-panel ${chatOpen ? 'is-open' : 'is-closed'} ${you.floor === 4 ? 'has-boss' : ''}`}>
       <button className="chat-tab" onClick={() => setChatOpen(!chatOpen)} aria-expanded={chatOpen}>
         <span>💬 Chat de la clase</span>
         <strong>{room.code}</strong>

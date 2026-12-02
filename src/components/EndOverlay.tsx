@@ -42,7 +42,7 @@ export function EndOverlay() {
         </h2>
         <p className="end-lead">
           {complete
-            ? 'Los seis sellos están en su sitio. El Gran Lavado Verde se ha quedado sin eslóganes y Linear Corp tendrá que rendir cuentas de verdad.'
+            ? 'Los cinco sellos están en su sitio. El Gran Lavado Verde se ha quedado sin eslóganes y Linear Corp tendrá que rendir cuentas de verdad.'
             : 'El profesor ha cerrado la partida. Podéis seguir explorando la torre y repasar las explicaciones que hay en el expediente.'}
         </p>
 
@@ -65,7 +65,7 @@ export function EndOverlay() {
           </div>
           <div>
             <span>Sellos</span>
-            <strong>{seals}/6</strong>
+            <strong>{seals}/{game.floors.length}</strong>
             <em>{complete ? 'Salida abierta' : 'Todavía quedan plantas'}</em>
           </div>
           <div>
